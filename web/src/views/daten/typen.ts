@@ -7,6 +7,7 @@ export type StationObj = {
   untertitel?: { de?: string; en?: string }
   organisation?: string
   ort?: string
+  note?: string
   start?: string
   ende?: string
   rahmen?: string
@@ -14,7 +15,9 @@ export type StationObj = {
   fakten: Fakt[]
 }
 export type Vollstaendigkeit = { score: number; stufe: "gut" | "mittel" | "luecken"; fehlt: string[]; hinweis?: string }
-export type Station = { id: string; kategorie: string; titel: string; aktiv: boolean; fakten: number; yaml: string; obj: StationObj; vollstaendigkeit?: Vollstaendigkeit }
+export type Eckdaten = { kategorie: string; titel_de: string; titel_en: string; organisation: string; ort: string; note: string; start: string; ende: string; aktiv: boolean }
+/** fehlt: „Zeitraum“, „Ende“ oder leer. lebenslauf: die Zeile, wie sie im Lebenslauf steht. */
+export type Station = { eckdaten: Eckdaten; fehlt: string; lebenslauf: string; id: string; kategorie: string; titel: string; aktiv: boolean; fakten: number; yaml: string; obj: StationObj; vollstaendigkeit?: Vollstaendigkeit }
 export type DatenAntwort = { person: string; stationen: Station[] }
 export type IvKurz = { id: string; titel: string; modus: string; station?: string; fragen: number; uebernommen: boolean; geaendert: string; fertig: boolean; fortschritt: number; laeuft: boolean; vorschlag: boolean }
 export type Auswertung = {

@@ -180,6 +180,7 @@ export type Einrichtung = {
   bereit: boolean
   fertig: boolean
   fortschritt: Record<"stationen" | "motivation" | "suchprofil", number>
+  ohne_zeitraum: number
   stationen: number
   stationen_gut: number
   motive: number

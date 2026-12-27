@@ -9,7 +9,7 @@ export function Zeitachse({ stand, gross = false, aktiv }: { stand: Einrichtung;
   const da = (id: Abschnitt) => !!stand.punkte.find((p) => p.id === id)?.erledigt
   const punkte = [
     { id: "stationen", ziel: "daten/fehlt", zeit: "Bis heute", titel: "Deine Stationen", frage: "Was hast du gemacht?",
-      stand: `${stand.stationen} ${stand.stationen === 1 ? "Station" : "Stationen"}${stand.stationen_gut ? `, ${stand.stationen_gut} vollständig` : ""}`, knopf: "Weiter erzählen" },
+      stand: `${stand.stationen} ${stand.stationen === 1 ? "Station" : "Stationen"}${stand.ohne_zeitraum ? `, ${stand.ohne_zeitraum} ohne Zeitraum` : stand.stationen_gut ? `, ${stand.stationen_gut} vollständig` : ""}`, knopf: "Weiter erzählen" },
     { id: "motivation", ziel: "daten/motivation", zeit: "Heute", titel: "Deine Motivation", frage: "Was treibt dich an?",
       stand: `${stand.motive} ${stand.motive === 1 ? "Punkt" : "Punkte"}`, knopf: "Ansehen" },
     { id: "suchprofil", ziel: "daten/suche", zeit: "Morgen", titel: "Was du suchst", frage: "Wo willst du hin?", stand: "Suchprofil steht", knopf: "Ansehen" },

@@ -208,6 +208,7 @@ Das Zahnrad oben rechts öffnet die Einstellungen: Ansicht beim Sichten (Liste o
   - **Auswerten & übernehmen:** Claude macht Vorschläge für die Stationsdateien und neue Kenntnisse. Du prüfst und speicherst. Offene Punkte greift Claude beim Weiterbefragen als Erstes auf.
   - **Diktieren:** Läuft über Whisper (large-v3-turbo), lokal auf dem Mac (Apple Silicon), kostenlos und offline. Ein Klick auf den Mikrofon-Knopf startet die Aufnahme, ein zweiter beendet sie, dann erscheint der Text nach wenigen Sekunden. ⌘+Enter während der Aufnahme beendet sie und schickt die Antwort ab. Über DE/EN neben dem Mikrofon wechselst du die Sprache. Beim ersten Start wird das Modell einmalig geladen (~1,6 GB). Fachbegriffe, die richtig geschrieben werden sollen, trägst du in `config.yaml` unter `diktat.zusatzbegriffe` ein. Ohne Whisper nutzt die App die Spracherkennung des Browsers.
 - **Stationen ansehen & ändern:** Stationen werden als lesbare Karte angezeigt.
+  - **Eckdaten:** Position, Firma, Ort und Zeitraum stehen als feste Felder oben, bei Ausbildung auch die Note. Sie landen genau so im Lebenslauf. Beim Zeitraum genügt das Jahr. Fehlt der Beginn, ist die Station markiert und kommt in keinen Lebenslauf.
   - **Bearbeiten:** Öffnet ein Formular mit Feldern und Fakten.
   - **Mit Claude ändern:** Kleine Änderungen per Satz, z. B. „Englischer Titel: Working Student“. Die Änderung wird als Vorschlag markiert, du speicherst sie selbst.
   - **Nach der Befragung:** Alle Vorschläge einzeln oder per „Alle speichern“ übernehmen.

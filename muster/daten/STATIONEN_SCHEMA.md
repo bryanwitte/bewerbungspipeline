@@ -6,9 +6,10 @@ aktiv: true                     # false = wird von der Pipeline ignoriert (z. B.
 kategorie: arbeit               # arbeit | ausbildung | projekt | engagement | auszeichnung
 titel:      {de: ..., en: ...}  # erscheint fett im Lebenslauf
 untertitel: {de: ..., en: ...}  # Zeile darunter (Organisation, Ort, Note) – optional
-organisation: ...
+organisation: ...               # genauer Name; ohne untertitel steht er im Lebenslauf
 ort: ...
-start: 2026-04                  # JJJJ-MM
+note: 1,7                       # nur Ausbildung, optional
+start: 2026-04                  # JJJJ-MM, zur Not nur JJJJ
 ende: 2026-09                   # JJJJ-MM | heute | weglassen = einzelnes Datum (nur start)
 abgeschlossen: true             # optional: Ausbildung fertig (sonst: Ende vor dem laufenden Monat)
 rahmen: ...                     # Vertragsart, Umfang, Team, Betreuer ...

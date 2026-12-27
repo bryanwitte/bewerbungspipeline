@@ -89,6 +89,21 @@ def _ort_schon_drin(ort: str, unter: str) -> bool:
     return any(v in u for v in varianten)
 
 
+def untertitel(s: Dict[str, Any], sprache: str) -> str:
+    """Zeile unter dem Titel: Organisation, Ort und Note (Harvard). Ohne eigene Zeile gilt die Organisation."""
+    unter = _txt(s.get("untertitel"), sprache) or str(s.get("organisation") or "")
+    note = str(s.get("note") or "").strip()
+    kopf, trenner, rest = unter.partition("  |  ")
+    ort = _ort(s, sprache)
+    if ort and not _ort_schon_drin(ort, unter):
+        kopf = f"{kopf}, {ort}" if kopf else ort
+    unter = kopf + trenner + rest
+    if note and not re.search(r"\b(note|grade|gpa)\b", unter, re.IGNORECASE):
+        wert = f"Grade: {note.replace(',', '.')}" if sprache == "en" else f"Note: {note}"
+        unter = f"{unter}  |  {wert}" if unter else wert
+    return unter
+
+
 def _sortschluessel(s: Dict[str, Any]) -> str:
     ende = s.get("ende") or s.get("start") or ""
     return "9999-99" if ende == "heute" else ende
@@ -142,10 +157,7 @@ def aufloesen(cv: Dict[str, Any], st: Dict[str, Dict[str, Any]]) -> List[Dict[st
             s = gruppen_station(e.get("station"), st) if str(e.get("station", "")).startswith("gruppe:") else st.get(e.get("station"))
             if not s:
                 continue
-            unter = _txt(s.get("untertitel"), sprache)
-            ort = _ort(s, sprache)
-            if ort and not _ort_schon_drin(ort, unter):  # Ort gehört dazu (Harvard: Organisation, Ort)
-                unter = f"{unter}, {ort}" if unter else ort
+            unter = untertitel(s, sprache)
             if str(e.get("untertitel_ersetzen") or "").strip():  # per Kommentar nur für diese Bewerbung geändert
                 unter = e["untertitel_ersetzen"].strip()
             eintraege.append({

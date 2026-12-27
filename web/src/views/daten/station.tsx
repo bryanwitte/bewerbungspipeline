@@ -10,26 +10,27 @@ import { Textarea } from "@/components/ui/textarea"
 import { ApiFehler, fehlertext, jobStarten, put } from "@/lib/api"
 import { diktatBeenden } from "@/lib/diktat"
 import { cn } from "@/lib/utils"
+import { EckdatenFelder, ZeitraumFehlt, ausObj, inObj } from "./eckdaten"
 import { KATEGORIEN, KAT_TEXT, gleich, zeitraum, type Fakt, type StationObj } from "./typen"
 
 /** Lesbare Ansicht einer Station; mit vorher werden neue und geänderte Teile markiert. */
-export function StationAnsicht({ o, vorher }: { o: StationObj; vorher?: StationObj | null }) {
+export function StationAnsicht({ o, vorher, kopf = true }: { o: StationObj; vorher?: StationObj | null; kopf?: boolean }) {
   const alt = Object.fromEntries((vorher?.fakten ?? []).map((f) => [f.id, f]))
   const marke = (...k: (keyof StationObj)[]) => (vorher && k.some((x) => !gleich(vorher[x], o[x])) ? <Marke ton="mittel">geändert</Marke> : null)
   const entfernt = vorher ? vorher.fakten.filter((f) => !o.fakten.some((x) => x.id === f.id)) : []
   return (
     <div className="space-y-3">
-      <div>
+      {kopf && <div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-lg font-semibold">{o.titel?.de || "(ohne Titel)"}</span>
-          {o.aktiv === false && <Marke ton="schlecht">inaktiv</Marke>}
+          {!o.start ? <Marke ton="mittel">Zeitraum fehlt</Marke> : o.aktiv === false && <Marke ton="schlecht">ausgeblendet</Marke>}
           {marke("titel")}
         </div>
         {o.titel?.en && <p className="text-sm text-muted-foreground">EN: {o.titel.en}</p>}
         <p className="text-sm text-muted-foreground">
           {[KAT_TEXT[o.kategorie] ?? o.kategorie, o.untertitel?.de || o.organisation, zeitraum(o), o.ort].filter(Boolean).join(" · ")} {marke("untertitel", "start", "ende")}
         </p>
-      </div>
+      </div>}
       {o.rahmen && (
         <p className="text-sm">
           <span className="font-medium">Rahmen:</span> {o.rahmen} {marke("rahmen")}
@@ -75,7 +76,7 @@ export function Marke({ ton, children }: { ton: "gut" | "mittel" | "schlecht"; c
   return <span className={cn("mr-1 rounded px-1.5 py-0.5 text-xs font-medium", t)}>{children}</span>
 }
 
-function StationFormular({ o, setO }: { o: StationObj; setO: (o: StationObj) => void }) {
+function StationFormular({ o, setO, eckdaten }: { o: StationObj; setO: (o: StationObj) => void; eckdaten: boolean }) {
   const feld = (pfad: string, titel: string, lang = false) => {
     const [a, b] = pfad.split(".") as [keyof StationObj, string?]
     const wert = b ? ((o[a] as Record<string, string> | undefined)?.[b] ?? "") : ((o[a] as string | undefined) ?? "")
@@ -91,45 +92,18 @@ function StationFormular({ o, setO }: { o: StationObj; setO: (o: StationObj) => 
   const liste = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean)
   return (
     <div className="space-y-4">
+      {eckdaten && (
+        <>
+          <Select value={o.kategorie} onValueChange={(kategorie) => setO({ ...o, kategorie })}>
+            <SelectTrigger aria-label="Art" className="w-44"><SelectValue /></SelectTrigger>
+            <SelectContent>{KATEGORIEN.map(([k, t]) => <SelectItem key={k} value={k}>{t}</SelectItem>)}</SelectContent>
+          </Select>
+          <EckdatenFelder e={ausObj(o)} setE={(e) => setO(inObj(o, e))} />
+        </>
+      )}
       <div className="grid grid-cols-2 gap-3">
-        {feld("titel.de", "Titel")}
-        {feld("titel.en", "Titel Englisch")}
-        {feld("untertitel.de", "Zeile darunter")}
-        {feld("untertitel.en", "Zeile darunter Englisch")}
-        {feld("organisation", "Organisation")}
-        {feld("ort", "Ort")}
-        {feld("start", "Start (JJJJ-MM)")}
-        {feld("ende", "Ende (JJJJ-MM oder heute)")}
-        {feld("id", "Kurz-ID")}
-        <div className="grid grid-cols-2 gap-2">
-          <label className="grid gap-1 text-xs text-muted-foreground">
-            Kategorie
-            <Select value={o.kategorie} onValueChange={(v) => setO({ ...o, kategorie: v })}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {KATEGORIEN.map(([k, t]) => (
-                  <SelectItem key={k} value={k}>
-                    {t}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </label>
-          <label className="grid gap-1 text-xs text-muted-foreground">
-            Im Lebenslauf
-            <Select value={String(o.aktiv !== false)} onValueChange={(v) => setO({ ...o, aktiv: v === "true" })}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="true">ja</SelectItem>
-                <SelectItem value="false">nein</SelectItem>
-              </SelectContent>
-            </Select>
-          </label>
-        </div>
+        {feld("untertitel.de", "Zeile unter dem Titel (leer: Firma und Ort)")}
+        {feld("untertitel.en", "Zeile unter dem Titel, Englisch")}
         {feld("rahmen", "Rahmen (Vertragsart, Umfang, Team)", true)}
         {feld("beschreibung", "Beschreibung", true)}
       </div>
@@ -168,6 +142,7 @@ export function StationKarte({
   basis = null,
   gespeichert: onGespeichert,
   steuerung,
+  eckdaten = true,
 }: {
   obj: StationObj
   vorher?: StationObj | null
@@ -177,6 +152,8 @@ export function StationKarte({
   basis?: StationObj | null
   gespeichert?: (id: string) => void
   steuerung?: (s: KarteSteuerung) => void
+  /** false, wenn die Eckdaten schon darüber stehen */
+  eckdaten?: boolean
 }) {
   const [o, setO] = useState(obj)
   const [form, setForm] = useState(formular)
@@ -184,6 +161,7 @@ export function StationKarte({
   const [anweisung, setAnweisung] = useState("")
   const [schritte, setSchritte] = useState<string[] | null>(null)
   const [fertig, setFertig] = useState(false)
+  const [ohneBeginn] = useState(!obj.start) // bleibt offen, während man den Zeitraum einträgt
   const [id, setId] = useState(altId)
 
   const speichern = async (erzwingen = false): Promise<boolean> => {
@@ -229,6 +207,7 @@ export function StationKarte({
       {kopf}
       {form ? (
         <StationFormular
+          eckdaten={eckdaten}
           o={o}
           setO={(x) => {
             setO(x)
@@ -236,7 +215,15 @@ export function StationKarte({
           }}
         />
       ) : (
-        <StationAnsicht o={o} vorher={vorher} />
+        <>
+          <StationAnsicht o={o} vorher={vorher} kopf={eckdaten} />
+          {eckdaten && ohneBeginn && !fertig && (
+            <div className="mt-4 rounded-xl p-4 shadow-[inset_0_0_0_1px_var(--border)]">
+              {!o.start && <ZeitraumFehlt />}
+              <EckdatenFelder e={ausObj(o)} setE={(e) => setO(inObj(o, e))} />
+            </div>
+          )}
+        </>
       )}
       {chat && (
         <div className="mt-4 space-y-2 rounded-lg bg-muted p-3">

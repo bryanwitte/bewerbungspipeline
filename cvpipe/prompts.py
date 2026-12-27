@@ -179,9 +179,11 @@ STATION_OBJ: Dict[str, Any] = {
     "properties": {
         "id": _STR, "aktiv": {"type": "boolean"},
         "kategorie": {"type": "string", "enum": ["arbeit", "ausbildung", "projekt", "engagement", "auszeichnung"]},
-        "titel": _DE_EN, "untertitel": _DE_EN, "organisation": _STR, "ort": _STR,
-        "start": {"type": "string", "description": "JJJJ-MM oder leer"},
-        "ende": {"type": "string", "description": "JJJJ-MM, 'heute' oder leer"},
+        "titel": _DE_EN, "untertitel": _DE_EN, "organisation": {"type": "string", "description": "genauer Name der Firma, Hochschule oder Organisation, ohne Ort"},
+        "ort": {"type": "string", "description": "Stadt, im Ausland mit Land"},
+        "note": {"type": "string", "description": "nur Ausbildung: Abschlussnote, z. B. 1,7. Nicht in den Untertitel schreiben"},
+        "start": {"type": "string", "description": "JJJJ-MM, JJJJ wenn der Monat unbekannt ist, oder leer"},
+        "ende": {"type": "string", "description": "JJJJ-MM, JJJJ wenn der Monat unbekannt ist, 'heute' oder leer"},
         "rahmen": _STR, "beschreibung": _STR,
         "fakten": {"type": "array", "items": FAKT_OBJ},
         "cv_beispiele": {"type": "object", "properties": {"de": _LISTE, "en": _LISTE}},
@@ -741,8 +743,8 @@ Regeln:
   unveränderte, mit ihren IDs) beibehalten, neue Details als einzelne Fakten (kurze kebab-case-IDs) mit werkzeuge/kompetenzen/ergebnis ergänzen,
   TODO-Hinweise entfernen, die jetzt beantwortet sind. Felder wie rahmen/beschreibung/start/ende aktualisieren.
 - Vertrauliches mit "hinweis" am Fakt kennzeichnen.
-- Neue Stationen (neu=true) mit neuer, eindeutiger ID anlegen; Titel/Untertitel jeweils de und en; Datum JJJJ-MM.
-  Fehlt der Zeitraum, "aktiv: false" setzen und das in rueckfragen nennen.
+- Neue Stationen (neu=true) mit neuer, eindeutiger ID anlegen; Titel/Untertitel jeweils de und en; Datum JJJJ-MM,
+  nur JJJJ, wenn der Monat nicht genannt wurde. Fehlt der Beginn ganz, "aktiv: false" setzen und das in rueckfragen nennen.
 - Nur Stationen zurückgeben, die sich tatsächlich ändern.
 - "kenntnisse_neu": Tools/Sprachen/Methoden, die die Person genannt hat und die noch nicht bekannt sind,
   mit ehrlicher Niveau-Einschätzung nach ihren Worten und Station-IDs als kontext.

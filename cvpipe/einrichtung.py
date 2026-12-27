@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from . import db, interview, llm, llm_codex, pdf, render, suchprofil
+from . import db, eckdaten, interview, llm, llm_codex, pdf, render, suchprofil
 
 PLATZHALTER = {"name": "Max Mustermann", "email": "max.mustermann@example.com", "telefon": "+49 170 0000000",
                "linkedin": "linkedin.com/in/maxmustermann"}  # standen früher in muster/daten/person.yaml
@@ -209,6 +209,7 @@ def stand() -> Dict[str, Any]:
     return {"punkte": [{"id": k, "erledigt": v} for k, v in erledigt.items()],
             "bereit": erledigt["person"] and erledigt["stationen"], "fertig": all(erledigt.values()),
             "fortschritt": {k: 100 if erledigt[k] else _fortschritt(k) for k in ("stationen", "motivation", "suchprofil")},
+            "ohne_zeitraum": sum(1 for s in db.stationen().values() if eckdaten.fehlt(s) == "Zeitraum"),
             "stationen": len(stationen), "stationen_gut": stationen.count("gut"), "motive": len(motivation()),
             "foto": foto_pfad().is_file()}
 

@@ -11,6 +11,7 @@ import type { Einrichtung } from "@/lib/typen"
 import { gehe } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { Dokumente } from "./daten/dokumente"
+import { EckdatenKarte } from "./daten/eckdaten"
 import { DatenInterview } from "./daten/interview"
 import { Ich } from "./daten/ich"
 import { Motivation } from "./daten/motivation"
@@ -95,9 +96,12 @@ export function Daten({ auswahl }: { auswahl: string }) {
           return (
             <Gruppe key={kat} titel={name}>
               {items.map((x) => (
-                <Eintrag key={x.id} an={sel === x.id} ziel={x.id} aus={!x.aktiv}>
+                <Eintrag key={x.id} an={sel === x.id} ziel={x.id} aus={!x.aktiv && x.fehlt !== "Zeitraum"}>
                   <Ring stufe={x.vollstaendigkeit?.stufe} oben />
-                  <span className="line-clamp-2 flex-1 leading-snug" title={x.titel}>{x.titel}</span>
+                  <span className="flex-1 leading-snug" title={x.titel}>
+                    <span className="line-clamp-2">{x.titel}</span>
+                    {x.fehlt ? <span className={cn("text-xs font-medium", sel === x.id ? "opacity-80" : "text-warn")}>{x.fehlt} fehlt</span> : !x.aktiv && <span className="text-xs">ausgeblendet</span>}
+                  </span>
                   {a.entw["neu:" + x.id] && <span className="size-1.5 rounded-full bg-warn" title="Entwurf" />}
                   <span className="text-xs opacity-50">{x.fakten}</span>
                 </Eintrag>
@@ -201,7 +205,7 @@ function StationPanel({ x, a, neu, start }: { x: Station; a: Alles; neu: (id?: s
     <div>
       <div className="mb-1 text-sm text-muted-foreground">
         {KAT_TEXT[x.kategorie] ?? x.kategorie} · {zeitraum(x.obj)}
-        {!x.aktiv && " · inaktiv"}
+        {!x.aktiv && x.fehlt !== "Zeitraum" && " · ausgeblendet"}
       </div>
       <h2 className="mb-5 text-2xl font-semibold">{x.titel}</h2>
       <div className="mb-5 flex w-fit rounded-lg bg-muted p-1 text-sm font-medium">
@@ -239,7 +243,8 @@ function StationPanel({ x, a, neu, start }: { x: Station; a: Alles; neu: (id?: s
               ))}
             </div>
           )}
-          <StationKarte key={x.yaml} obj={x.obj} altId={x.id} gespeichert={(id) => neu(id !== x.id ? id : undefined)} />
+          <EckdatenKarte key={JSON.stringify(x.eckdaten)} x={x} neu={() => neu()} />
+          <StationKarte eckdaten={false} key={x.yaml} obj={x.obj} altId={x.id} gespeichert={(id) => neu(id !== x.id ? id : undefined)} />
         </div>
       )}
       {tab === "interview" && <DatenInterview stationKey={x.id} start={start} geaendert={() => neu()} />}

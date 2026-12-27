@@ -359,7 +359,7 @@ def kenntnisse_hinzufuegen(neue: List[Dict[str, Any]]) -> List[str]:
 
 # ---------------------------------------------------------------- Stationen als Objekt (für Formulare)
 
-OPTIONALE_FELDER = {"untertitel", "organisation", "ort", "start", "ende", "rahmen", "beschreibung", "cv_beispiele",
+OPTIONALE_FELDER = {"untertitel", "organisation", "ort", "note", "start", "ende", "rahmen", "beschreibung", "cv_beispiele",
                     "ergebnis", "hinweis", "werkzeuge", "kompetenzen"}
 
 
@@ -405,7 +405,7 @@ def _skalar(v: Any) -> Any:
     return v
 
 
-REIHENFOLGE = ["id", "aktiv", "kategorie", "titel", "untertitel", "organisation", "ort", "start", "ende", "rahmen",
+REIHENFOLGE = ["id", "aktiv", "kategorie", "titel", "untertitel", "organisation", "ort", "note", "start", "ende", "rahmen",
                "beschreibung", "fakten", "cv_beispiele", "text", "werkzeuge", "kompetenzen", "ergebnis", "hinweis",
                "de", "en"]
 
@@ -465,13 +465,23 @@ def _merge_fakten(alt: Any, neu: List[Dict[str, Any]]) -> Any:
     return seq
 
 
+def _neue_station_id(obj: Dict[str, Any]) -> str:
+    """Kurz-ID aus Titel und Organisation, mit Zähler, falls es sie schon gibt."""
+    text = f"{(obj.get('titel') or {}).get('de') or ''} {obj.get('organisation') or ''}".lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        text = text.replace(a, b)
+    basis = re.sub(r"[^a-z0-9]+", "-", text).strip("-")[:40].strip("-") or "station"
+    return next(k for k in (basis, *(f"{basis}-{n}" for n in range(2, 1000))) if not (STATIONEN / f"{k}.yaml").exists())
+
+
 def station_speichern_obj(obj: Dict[str, Any], alte_id: Optional[str] = None) -> str:
     """Speichert eine Station aus einem Formular/LLM-Objekt; Kommentare der bestehenden Datei bleiben erhalten."""
     obj = _bereinigen(obj)
     for f in obj.get("fakten") or []:
         if not f.get("id"):
             f["id"] = _neue_fakt_id(f.get("text", ""), [x.get("id") for x in obj.get("fakten") or []])
-    sid = str(obj.get("id", ""))
+    sid = str(obj.get("id") or "") or _neue_station_id(obj)
+    obj = {**obj, "id": sid}
     if not ID_RE.match(sid):
         raise ValueError("ID fehlt oder enthält ungültige Zeichen (nur a-z, 0-9, Bindestrich).")
     quelle_id = alte_id if alte_id and (STATIONEN / f"{alte_id}.yaml").exists() else sid
@@ -522,7 +532,7 @@ def vollstaendigkeit(s: Dict[str, Any]) -> Dict[str, Any]:
         soll = 2
         checks += [
             (f"mind. {soll} Fakten (Schwerpunkte, Projekte, Arbeiten)", min(1.0, len(fakten) / soll), 40),
-            ("Note oder Ergebnis", 1.0 if zahlen or re.search(r"note|grade", str(s.get("untertitel") or ""), re.I) else 0.0, 20),
+            ("Note oder Ergebnis", 1.0 if zahlen or s.get("note") or re.search(r"note|grade", str(s.get("untertitel") or ""), re.I) else 0.0, 20),
             ("Beschreibung / Rahmen", 1.0 if _hat_text(s.get("beschreibung")) or _hat_text(s.get("rahmen")) else 0.0, 10),
         ]
     else:  # engagement, auszeichnung

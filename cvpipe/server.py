@@ -11,10 +11,10 @@ from typing import Any, Callable, Dict, List, Optional
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
-from . import (ablauf_lauf, anschreiben, db, diktat, dokumente, einrichtung, interview, jobs, llm, logos, mailentwurf, pdf,
-               formular_fenster, pipeline, prompts, schutz, server_ablauf, server_einrichtung, server_formular, server_suche, statistik, suchprofil, vorschau, warteschlange)
+from . import (ablauf_lauf, anschreiben, db, diktat, dokumente, eckdaten, einrichtung, interview, jobs, llm, logos, mailentwurf, pdf,
+               formular_fenster, pipeline, prompts, render, schutz, server_ablauf, server_einrichtung, server_formular, server_suche, statistik, suchprofil, vorschau, warteschlange)
 from .jobs import JOBS
 from .jobs import starten as _job
 
@@ -590,8 +590,10 @@ def daten() -> Dict[str, Any]:
         "stationen": [{"id": sid, "kategorie": s.get("kategorie"), "titel": (s.get("titel") or {}).get("de", sid),
                        "aktiv": s.get("aktiv", True), "start": s.get("start"), "ende": s.get("ende"),
                        "fakten": len(s.get("fakten") or []), "yaml": db.station_rohtext(sid), "obj": db.station_obj(sid),
+                       "eckdaten": eckdaten.lesen(s), "fehlt": eckdaten.fehlt(s),
+                       "lebenslauf": " · ".join(t for t in (render.untertitel(s, "de"), render.datum(s, "de")) if t),
                        "vollstaendigkeit": vs(sid, s)}
-                      for sid, s in sorted(st.items(), key=lambda x: (x[1].get("kategorie") or "", -int((x[1].get("start") or "0").replace("-", "")[:6] or 0)))],
+                      for sid, s in sorted(st.items(), key=lambda x: (x[1].get("kategorie") or "", -int((x[1].get("start") or "0").replace("-", "").ljust(6, "0")[:6])))],
     }
 
 
@@ -613,6 +615,17 @@ def station_obj_speichern(a: StationObjAnfrage) -> Dict[str, str]:
         return {"id": db.station_speichern_obj(a.obj, a.alte_id)}
     except Exception as e:  # noqa: BLE001
         raise HTTPException(400, f"Nicht gespeichert: {e}")
+
+
+@app.put("/api/daten/stationen/{sid}/eckdaten")
+def station_eckdaten(sid: str, a: Dict[str, Any]) -> Dict[str, bool]:
+    if sid not in db.stationen():
+        raise HTTPException(404, "Station nicht gefunden")
+    try:
+        eckdaten.speichern(sid, eckdaten.Eckdaten(**a))
+    except ValidationError as e:
+        raise HTTPException(400, e.errors()[0]["msg"].removeprefix("Value error, "))
+    return {"ok": True}
 
 
 @app.post("/api/daten/stationen/aendern")
