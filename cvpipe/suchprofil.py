@@ -330,8 +330,7 @@ def interview_laden() -> Dict[str, Any]:
 def _speichern(s: Dict[str, Any]) -> Dict[str, Any]:
     neu = {k: v for k, v in s.items() if k not in VERGAENGLICH}
     neu = {**neu, "geaendert": _jetzt()}
-    SUCHE.mkdir(parents=True, exist_ok=True)
-    _interview_pfad().write_text(json.dumps(neu, ensure_ascii=False, indent=2), encoding="utf-8")
+    db.ersetzen(_interview_pfad(), json.dumps(neu, ensure_ascii=False, indent=2))
     return {**neu, "laeuft": _laeuft(neu)}
 
 

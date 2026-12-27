@@ -62,11 +62,9 @@ export function Daten({ auswahl }: { auswahl: string }) {
     <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 sm:px-8 lg:grid-cols-[20rem_minmax(0,1fr)] pt-28 pb-24">
       <aside className="max-lg:order-2 lg:sticky lg:top-24 lg:-mr-4 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-4 lg:[scrollbar-gutter:stable]">
         <h1 className="mb-5 text-[2.4rem] leading-none font-semibold">Profil</h1>
-        <Gruppe titel="Über dich">
-          <Eintrag an={!sel} ziel="">Profil</Eintrag>
-          <Eintrag an={sel === "motivation"} ziel="motivation">Motivation</Eintrag>
-          <Eintrag an={sel === "suche"} ziel="suche">Was du suchst</Eintrag>
-        </Gruppe>
+        <div className="mb-4">
+          <Eintrag an={!sel || sel === "motivation" || sel === "suche"} ziel="">Über dich</Eintrag>
+        </div>
         <div className="mb-1 px-2 text-xs font-semibold text-muted-foreground uppercase">Stationen</div>
         <div className="mb-3 flex gap-1.5">
           <Button size="sm" className="flex-1" onClick={() => gehe("daten/fehlt")}>

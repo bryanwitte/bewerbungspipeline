@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { DiktatFeld } from "@/components/diktat-feld"
+import { ErsterHinweis, INTERVIEW_HINWEIS, zumVorschlag } from "@/components/erster-hinweis"
 import { JobZeilen } from "@/components/seite"
 import { Button } from "@/components/ui/button"
 import { api, fehlertext, jobStarten, post, put } from "@/lib/api"
@@ -57,17 +58,20 @@ export function Interview({ iv, neu, pfad, schluessel }: { iv: InterviewStand; n
   }
   const auswerten = async () => {
     setSchritte([])
+    let da = false
     try {
       await jobStarten(`${pfad}/auswerten`, {}, setSchritte)
-      toast.success("Vorschlag fertig")
+      da = true
     } catch (e) {
       toast.error(fehlertext(e))
     }
     setSchritte(null)
     await neu()
+    if (da) zumVorschlag()
   }
 
   return (
+    <ErsterHinweis {...INTERVIEW_HINWEIS} zeigen={!beantwortet && !iv.vorschlag}>
     <div className="rounded-xl bg-card p-5 shadow-[0_0_0_1px_var(--border)]">
       <div className="mb-4 flex items-center gap-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
@@ -128,5 +132,6 @@ export function Interview({ iv, neu, pfad, schluessel }: { iv: InterviewStand; n
       </div>
       {!!iv.rueckfragen?.length && !iv.uebernommen && <p className="mt-3 text-sm text-muted-foreground">Noch offen: {iv.rueckfragen.join(" ")}</p>}
     </div>
+    </ErsterHinweis>
   )
 }

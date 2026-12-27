@@ -136,10 +136,20 @@ def test_rundgang_faellt_weg_wenn_es_schon_bewerbungen_gibt(client):
     assert _punkte(client)["rundgang"]["erledigt"]
 
 
-def test_station_zaehlt_erst_mit_fakten(client):
-    _station("[]")
-    assert not _punkte(client)["stationen"]["erledigt"]
+def test_fortschritt_der_interviews(client, monkeypatch):
+    stand = lambda: client.get("/api/einrichtung").json()["fortschritt"]  # noqa: E731
+    assert stand() == {"stationen": 0, "motivation": 0, "suchprofil": 0}
+    iv = [{"modus": "entdecken", "fortschritt": 30, "vorschlag": False}, {"modus": "station", "fortschritt": 70, "vorschlag": False}]
+    monkeypatch.setattr(einrichtung.interview, "liste", lambda: iv)
+    assert stand()["stationen"] == 30
+    iv[0]["vorschlag"] = True
+    assert stand()["stationen"] == 90
     _station()
+    assert stand()["stationen"] == 100
+
+
+def test_schon_eine_station_ohne_fakten_reicht(client):
+    _station("[]")
     assert _punkte(client)["stationen"]["erledigt"]
 
 

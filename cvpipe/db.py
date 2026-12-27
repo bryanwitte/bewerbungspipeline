@@ -7,6 +7,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from uuid import uuid4
 
 import yaml
 from ruamel.yaml import YAML
@@ -120,6 +121,14 @@ def einstellungen_speichern(werte: Dict[str, Any]) -> List[Dict[str, Any]]:
     _rt.dump(data, buf)
     p.write_text(buf.getvalue(), encoding="utf-8")
     return einstellungen()
+
+
+def ersetzen(pfad: Path, text: str) -> None:
+    """Schreibt über eine Temp-Datei, damit gleichzeitige Anfragen nie eine halbe Datei lesen."""
+    pfad.parent.mkdir(parents=True, exist_ok=True)
+    tmp = pfad.with_name(f".{pfad.name}.{uuid4().hex[:8]}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(pfad)
 
 
 def person() -> Dict[str, Any]:

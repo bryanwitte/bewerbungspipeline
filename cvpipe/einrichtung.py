@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from . import db, llm, llm_codex, pdf, render, suchprofil
+from . import db, interview, llm, llm_codex, pdf, render, suchprofil
 
 PLATZHALTER = {"name": "Max Mustermann", "email": "max.mustermann@example.com", "telefon": "+49 170 0000000",
                "linkedin": "linkedin.com/in/maxmustermann"}  # standen früher in muster/daten/person.yaml
@@ -200,7 +200,7 @@ def _ki() -> bool:
 
 def stand() -> Dict[str, Any]:
     p = db.person()
-    stationen = [db.vollstaendigkeit(s)["stufe"] for s in db.stationen(nur_aktiv=True).values() if s["fakten"]]
+    stationen = [db.vollstaendigkeit(s)["stufe"] for s in db.stationen(nur_aktiv=True).values()]
     motor = pdf.motor()
     erledigt = {"ki": _ki(), **({} if motor else {"pdf": False}),
                 "person": bool(_wert(p, "name")) and (_eigene_vorlage() or bool(_wert(p, "email"))),
@@ -208,8 +208,23 @@ def stand() -> Dict[str, Any]:
                 "suchprofil": _suchprofil_da(), "rundgang": _rundgang()}
     return {"punkte": [{"id": k, "erledigt": v} for k, v in erledigt.items()],
             "bereit": erledigt["person"] and erledigt["stationen"], "fertig": all(erledigt.values()),
+            "fortschritt": {k: 100 if erledigt[k] else _fortschritt(k) for k in ("stationen", "motivation", "suchprofil")},
             "stationen": len(stationen), "stationen_gut": stationen.count("gut"), "motive": len(motivation()),
             "foto": foto_pfad().is_file()}
+
+
+def _fortschritt(abschnitt: str) -> int:
+    """Wie weit das Interview ist, solange noch nichts gespeichert wurde (0 bis 95, für die Zeitachse)."""
+    from . import motivation as motiv
+    try:
+        if abschnitt == "stationen":
+            staende = [i for i in interview.liste() if i["modus"] in ("entdecken", "neu")]
+        else:
+            s = motiv.laden() if abschnitt == "motivation" else suchprofil.interview_laden()
+            staende = [s] if s.get("id") else []
+    except ValueError:  # beschädigter Verlauf: Die Interviewseite zeigt den Fehler
+        return 0
+    return max((90 if s.get("vorschlag") else max(10, min(80, int(s.get("fortschritt") or 0))) for s in staende), default=0)
 
 
 def _suchprofil_da() -> bool:

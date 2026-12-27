@@ -44,7 +44,7 @@ def laden(iid: str) -> Dict[str, Any]:
 def speichern(s: Dict[str, Any]) -> None:
     db.INTERVIEWS.mkdir(parents=True, exist_ok=True)
     s["geaendert"] = datetime.now().isoformat(timespec="seconds")
-    _pfad(s["id"]).write_text(json.dumps(s, ensure_ascii=False, indent=2), encoding="utf-8")
+    db.ersetzen(_pfad(s["id"]), json.dumps(s, ensure_ascii=False, indent=2))
 
 
 def _laeuft(s: Dict[str, Any]) -> bool:
@@ -122,7 +122,7 @@ def entwurf_setzen(key: str, text: str) -> None:
     else:
         e.pop(key, None)
     db.INTERVIEWS.mkdir(parents=True, exist_ok=True)
-    ENTWUERFE.write_text(json.dumps(e, ensure_ascii=False, indent=1), encoding="utf-8")
+    db.ersetzen(ENTWUERFE, json.dumps(e, ensure_ascii=False, indent=1))
 
 
 def loeschen(iid: str) -> None:

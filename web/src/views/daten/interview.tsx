@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { DiktatFeld } from "@/components/diktat-feld"
+import { ErsterHinweis, INTERVIEW_HINWEIS, zumVorschlag } from "@/components/erster-hinweis"
 import { JobZeilen } from "@/components/seite"
 import { Button } from "@/components/ui/button"
+import { VorschlagKasten } from "@/components/vorschlag"
 import { Checkbox } from "@/components/ui/checkbox"
 import { api, entfernen, fehlertext, jobStarten, post, put, warteAufJob } from "@/lib/api"
 import { diktatBeenden } from "@/lib/diktat"
@@ -78,6 +80,7 @@ export function DatenInterview({ stationKey, start, geaendert }: { stationKey: s
     setSchritte([])
     try {
       setErgebnis(await jobStarten<Auswertung>(`/api/interviews/${s.id}/auswerten`, {}, setSchritte))
+      zumVorschlag()
     } catch (e) {
       toast.error(fehlertext(e))
     }
@@ -93,6 +96,7 @@ export function DatenInterview({ stationKey, start, geaendert }: { stationKey: s
 
   return (
     <div className="space-y-4">
+      <ErsterHinweis {...INTERVIEW_HINWEIS} zeigen={!beantwortet && !ergebnis}>
       <div className="rounded-xl bg-card p-5 shadow-[0_0_0_1px_var(--border)]">
         <div className="mb-4 flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
@@ -155,7 +159,18 @@ export function DatenInterview({ stationKey, start, geaendert }: { stationKey: s
           </Button>
         </div>
       </div>
-      {ergebnis && s.id && <Vorschlag r={ergebnis} iid={s.id} fertig={geaendert} />}
+      </ErsterHinweis>
+      {ergebnis && s.id && (
+        <Vorschlag
+          key={JSON.stringify(ergebnis)}
+          r={ergebnis}
+          iid={s.id}
+          fertig={() => {
+            setErgebnis(null)
+            geaendert()
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -164,34 +179,44 @@ function Vorschlag({ r, iid, fertig }: { r: Auswertung; iid: string; fertig: () 
   const karten = useRef<KarteSteuerung[]>([])
   const [wahl, setWahl] = useState(() => new Set(r.kenntnisse_neu.map((_, i) => i)))
   const [kenntnisseDa, setKenntnisseDa] = useState(!r.kenntnisse_neu.length)
-  const markieren = () =>
+  const [laedt, setLaedt] = useState(false)
+  // Erst wenn alles gespeichert ist, gilt der Vorschlag als übernommen. Sonst wäre der Rest nach dem Neuladen weg.
+  const offen = useRef(new Set<number | "kenntnisse">([...r.stationen.map((_, i) => i), ...(r.kenntnisse_neu.length ? ["kenntnisse" as const] : [])]))
+  const abschliessen = () =>
     post(`/api/interviews/${iid}/uebernommen`)
-      .catch(() => {})
-      .finally(fertig)
+      .then(fertig)
+      .catch((e) => toast.error(fehlertext(e)))
+  const erledigt = (teil: number | "kenntnisse") => {
+    if (offen.current.delete(teil) && !offen.current.size) void abschliessen()
+  }
   const kenntnisse = async () => {
-    if (kenntnisseDa) return true
+    if (kenntnisseDa) return
     try {
       const x = await post<{ hinzugefuegt: string[] }>("/api/daten/kenntnisse", { kenntnisse: r.kenntnisse_neu.filter((_, i) => wahl.has(i)) })
-      toast.success(x.hinzugefuegt.length ? `Kenntnisse: ${x.hinzugefuegt.join(", ")}` : "Nichts Neues")
+      toast.success(x.hinzugefuegt.length ? `Kenntnisse: ${x.hinzugefuegt.join(", ")}` : "Keine neuen Kenntnisse")
       setKenntnisseDa(true)
-      return true
+      erledigt("kenntnisse")
     } catch (e) {
       toast.error(fehlertext(e))
-      return false
     }
   }
   const alle = async () => {
-    let ok = true
-    for (const k of karten.current) ok = (await k.speichern()) && ok
-    ok = (await kenntnisse()) && ok
-    if (ok) void markieren()
+    setLaedt(true)
+    for (const k of karten.current) await k.speichern()
+    await kenntnisse()
+    setLaedt(false)
   }
   return (
-    <div className="space-y-3 rounded-xl bg-brand-soft p-5">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Vorschlag</h3>
-        <Button onClick={alle}>Alle speichern</Button>
-      </div>
+    <VorschlagKasten
+      titel="Vorschlag"
+      knopf="Alle speichern"
+      aktionen={
+        <>
+          <Button variant="ghost" disabled={laedt} onClick={abschliessen}>Verwerfen</Button>
+          <Button disabled={laedt} onClick={alle}>Alle speichern</Button>
+        </>
+      }
+    >
       {r.stationen.map((x, i) => (
         <StationKarte
           key={i}
@@ -200,7 +225,7 @@ function Vorschlag({ r, iid, fertig }: { r: Auswertung; iid: string; fertig: () 
           altId={x.vorher?.id ?? null}
           basis={x.vorher}
           kopf={<p className="mb-3 text-sm text-muted-foreground">{x.neu ? "Neue Station" : "Ergänzung"}: {x.zusammenfassung}</p>}
-          gespeichert={() => void markieren()}
+          gespeichert={() => erledigt(i)}
           steuerung={(k) => (karten.current[i] = k)}
         />
       ))}
@@ -222,6 +247,6 @@ function Vorschlag({ r, iid, fertig }: { r: Auswertung; iid: string; fertig: () 
         </div>
       )}
       {!!r.rueckfragen.length && <p className="text-sm text-muted-foreground">Noch offen: {r.rueckfragen.join(" ")}</p>}
-    </div>
+    </VorschlagKasten>
   )
 }

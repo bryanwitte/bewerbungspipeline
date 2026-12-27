@@ -2,6 +2,7 @@ import { useCallback, useState } from "react"
 import { Plus, X } from "lucide-react"
 import { toast } from "sonner"
 import { DiktatFeld } from "@/components/diktat-feld"
+import { VorschlagKasten } from "@/components/vorschlag"
 import { Button } from "@/components/ui/button"
 import { fehlertext, post, put } from "@/lib/api"
 import { geaendert, useBeiAenderung, useDaten } from "@/lib/daten"
@@ -33,13 +34,9 @@ export function Motivation() {
   return (
     <div className="space-y-6">
       {vorschlag && (
-        <div className="rounded-xl bg-brand-soft p-5">
-          <div className="mb-3 flex items-center justify-between gap-4">
-            <h3 className="text-lg font-semibold">Das treibt dich an</h3>
-            <Button onClick={uebernehmen}>Übernehmen</Button>
-          </div>
+        <VorschlagKasten titel="Das treibt dich an" knopf="Übernehmen" aktionen={<Button onClick={uebernehmen}>Übernehmen</Button>}>
           <ul className="space-y-2">{vorschlag.map((m, i) => <li key={i} className="rounded-lg bg-card px-4 py-3 text-[15px]">{m.text}</li>)}</ul>
-        </div>
+        </VorschlagKasten>
       )}
       {da && <Punkte key={JSON.stringify(person.motivation)} start={person.motivation} neu={personNeu} />}
       {!da || gespraech || vorschlag ? (

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import { Fehler } from "@/components/seite"
+import { VorschlagKasten } from "@/components/vorschlag"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { fehlertext, post, put } from "@/lib/api"
@@ -61,14 +62,14 @@ export function SuchprofilSeite() {
 
   return (
     <div>
-      <div className="mb-6 flex gap-2">
+      {profil && <div className="mb-6 flex gap-2">
           <Button variant="secondary" onClick={() => setGespraech(!gespraech)}>
             Im Gespräch anpassen
           </Button>
           <Button variant="secondary" onClick={() => setYaml(yaml === null ? p.daten?.yaml ?? "" : null)}>
             {yaml === null ? "YAML" : "Ansicht"}
           </Button>
-      </div>
+      </div>}
       {p.fehler && <Fehler>{p.fehler}</Fehler>}
       {p.daten?.fehler && <Fehler>{p.daten.fehler}</Fehler>}
       {gespraech && iv.daten && (
@@ -77,12 +78,10 @@ export function SuchprofilSeite() {
         </div>
       )}
       {vorschlag && (
-        <div className="mb-10 rounded-xl bg-brand-soft p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Neuer Vorschlag aus dem Interview</h2>
-            <Button onClick={() => setzen(() => post("/api/suche/interview/uebernehmen"))}>Übernehmen</Button>
-          </div>
-          <Ansicht p={vorschlag} />
+        <div className="mb-10">
+          <VorschlagKasten titel="Das suchst du" knopf="Übernehmen" aktionen={<Button onClick={() => setzen(() => post("/api/suche/interview/uebernehmen"))}>Übernehmen</Button>}>
+            <Ansicht p={vorschlag} />
+          </VorschlagKasten>
         </div>
       )}
       {yaml !== null ? (

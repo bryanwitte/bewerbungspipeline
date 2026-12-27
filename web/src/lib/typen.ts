@@ -179,6 +179,7 @@ export type Einrichtung = {
   punkte: { id: "ki" | "pdf" | "person" | "stationen" | "motivation" | "suchprofil" | "rundgang"; erledigt: boolean }[]
   bereit: boolean
   fertig: boolean
+  fortschritt: Record<"stationen" | "motivation" | "suchprofil", number>
   stationen: number
   stationen_gut: number
   motive: number
