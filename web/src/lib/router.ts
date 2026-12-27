@@ -51,3 +51,6 @@ export const gehe = (ziel: string) => {
   location.hash = ziel
 }
 
+/** „Erst umsehen“ beim Einrichten: Heute zeigt für diese Sitzung das normale Dashboard. */
+export const UMSEHEN = "cvpipe:umsehen"
+export const umgesehen = () => sessionStorage.getItem(UMSEHEN) === "1"

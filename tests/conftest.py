@@ -22,6 +22,14 @@ def testclient_darf(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def eingerichtet(request, monkeypatch):
+    """Tests hängen nicht davon ab, ob daten/ schon ausgefüllt ist. Die Prüfung selbst testet test_einrichtung.py."""
+    if request.module.__name__.rsplit(".", 1)[-1] != "test_einrichtung":
+        from cvpipe import einrichtung
+        monkeypatch.setattr(einrichtung, "fehlt", lambda: None)
+
+
+@pytest.fixture(autouse=True)
 def kein_netz(monkeypatch):
     monkeypatch.setattr(quellen, "_client", lambda: httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(404))))
 

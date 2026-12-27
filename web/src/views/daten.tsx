@@ -11,7 +11,7 @@ import { gehe } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { Dokumente } from "./daten/dokumente"
 import { DatenInterview } from "./daten/interview"
-import { Freitext, Gruppen, NeueStation, Person } from "./daten/sonst"
+import { Freitext, Gruppen, NeueStation, Person, Ueberdich } from "./daten/sonst"
 import { StationKarte } from "./daten/station"
 import { KATEGORIEN, KAT_TEXT, zeitraum, type DatenAntwort, type DokMeta, type Gruppe, type IvKurz, type Sitzung, type Station } from "./daten/typen"
 
@@ -164,7 +164,7 @@ function Inhalt({ sel, a, neu }: { sel: string; a: Alles; neu: (id?: string) => 
   if (!sel) return <Leer aktion={<Button onClick={() => gehe("daten/fehlt")}>Was fehlt noch?</Button>}>Links eine Station wählen.</Leer>
   if (sel === "fehlt") return <Titel t="Was fehlt noch?"><DatenInterview stationKey="__entdecken" geaendert={() => neu()} /></Titel>
   if (sel === "neu") return <Titel t="Neue Station"><NeueStation neu={neu} /></Titel>
-  if (sel === "person") return <Titel t="Stammdaten und Kenntnisse"><Person key={a.daten.person} text={a.daten.person} neu={() => neu()} /></Titel>
+  if (sel === "person") return <Titel t="Stammdaten und Kenntnisse"><Ueberdich /><Person key={a.daten.person} text={a.daten.person} neu={() => neu()} /></Titel>
   if (sel === "gruppen") return <Titel t="Zusammenfassungen"><Gruppen gruppen={a.gruppen} stationen={a.daten.stationen} neu={() => neu()} /></Titel>
   if (sel === "dokumente") return <Titel t="Dokumente"><Dokumente liste={a.doks} stationen={a.daten.stationen} neu={() => neu()} /></Titel>
   if (sel.startsWith("dok:")) return <Dokumente liste={a.doks} stationen={a.daten.stationen} nur={sel.slice(4)} neu={() => neu()} />

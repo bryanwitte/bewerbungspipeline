@@ -41,7 +41,8 @@ export function DatenInterview({ stationKey, start, geaendert }: { stationKey: s
       .catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s?.id])
-  useEffect(() => unten.current?.scrollIntoView({ block: "nearest" }), [s?.verlauf.length, denkt])
+  // Klammern nötig: Neuere Browser geben hier ein Promise zurück, React hielte es für eine Aufräumfunktion
+  useEffect(() => { void unten.current?.scrollIntoView({ block: "nearest" }) }, [s?.verlauf.length, denkt])
 
   if (!s) return null
   const key = schluesselVon(s, stationKey)

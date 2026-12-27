@@ -8,13 +8,13 @@ import webbrowser
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
-from . import (ablauf_lauf, anschreiben, db, diktat, dokumente, interview, jobs, llm, logos, mailentwurf, pdf,
-               formular_fenster, pipeline, prompts, schutz, server_ablauf, server_formular, server_suche, statistik, suchprofil, vorschau, warteschlange)
+from . import (ablauf_lauf, anschreiben, db, diktat, dokumente, einrichtung, interview, jobs, llm, logos, mailentwurf, pdf,
+               formular_fenster, pipeline, prompts, schutz, server_ablauf, server_einrichtung, server_formular, server_suche, statistik, suchprofil, vorschau, warteschlange)
 from .jobs import JOBS
 from .jobs import starten as _job
 
@@ -23,6 +23,7 @@ app.add_middleware(schutz.LokalerSchutz)
 app.include_router(server_suche.router)
 app.include_router(server_ablauf.router)
 app.include_router(server_formular.router)
+app.include_router(server_einrichtung.router)
 STATIC = Path(__file__).parent / "static"
 
 
@@ -224,7 +225,7 @@ def bewerbungen() -> List[Dict[str, Any]]:
     return pipeline.liste()
 
 
-@app.post("/api/bewerbungen")
+@app.post("/api/bewerbungen", dependencies=[Depends(einrichtung.bereit)])
 def neu(a: NeuAnfrage) -> Dict[str, str]:
     if not a.url.strip() and len(a.text.strip()) < 100:
         raise HTTPException(400, "Bitte einen Link oder den Text der Stellenanzeige angeben.")
@@ -464,7 +465,7 @@ def ws_einzeln(a: EinzelAnfrage) -> Dict[str, Any]:
         raise HTTPException(400, str(e)) from e
 
 
-@app.post("/api/warteschlange/start")
+@app.post("/api/warteschlange/start", dependencies=[Depends(einrichtung.bereit)])
 def ws_start(a: AbarbeitenAnfrage) -> Dict[str, str]:
     if warteschlange.LAEUFT.is_set():
         raise HTTPException(409, "Die Warteschlange läuft schon.")

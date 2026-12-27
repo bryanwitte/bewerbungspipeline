@@ -173,3 +173,12 @@ export function slug(text: string): string {
       .replace(/^-+|-+$/g, "") || "kategorie"
   )
 }
+
+/** Einrichten für neue Nutzer (/api/einrichtung). bereit: Bewerbungen sind möglich, fertig: nichts mehr offen. */
+export type Einrichtung = {
+  punkte: { id: "ki" | "pdf" | "person" | "foto" | "stationen" | "motivation" | "suchprofil"; erledigt: boolean; uebersprungen: boolean; pflicht: boolean }[]
+  bereit: boolean
+  fertig: boolean
+  stationen: number
+  pdf: string | null
+}

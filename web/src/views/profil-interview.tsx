@@ -34,7 +34,7 @@ export function Interview({ iv, neu }: { iv: InterviewStand; neu: () => Promise<
       .then((e) => e[SCHLUESSEL] && setText(e[SCHLUESSEL]))
       .catch(() => {})
   }, [])
-  useEffect(() => unten.current?.scrollIntoView({ block: "nearest" }), [iv.verlauf.length, denkt])
+  useEffect(() => { void unten.current?.scrollIntoView({ block: "nearest" }) }, [iv.verlauf.length, denkt])
 
   const entwurf = (t: string, sofort = false) => {
     setText(t)

@@ -9,7 +9,8 @@ import { geaendert } from "@/lib/daten"
 import type { KiStatus } from "@/lib/typen"
 import { gehe, scrollWiederherstellen, useRoute } from "@/lib/router"
 import { Bewerbungen } from "@/views/bewerbungen"
-import { Heute } from "@/views/heute"
+import { Einrichten } from "@/views/einrichten"
+import { Start } from "@/views/start"
 
 // Nach einem neuen Build gibt es die alten Teildateien nicht mehr. Ein offener alter Tab lädt dann einmal neu statt weiß zu bleiben.
 const NEU_GELADEN = "cvpipe:neu-geladen"
@@ -35,7 +36,8 @@ const Verbrauch = lazy(() => nachladen(() => import("@/views/verbrauch")).then((
 
 
 const ANSICHTEN: Record<string, (arg: string, ki: KiStatus | null) => React.ReactNode> = {
-  heute: (_, ki) => <Heute ki={ki} />,
+  heute: (_, ki) => <Start ki={ki} />,
+  einrichten: () => <Einrichten />,
   liste: (arg) => <Bewerbungen neu={arg === "neu"} />,
   b: (arg) => <Bewerbung id={arg} />,
   kontakte: (arg) => <Kontakte firma={arg} />,

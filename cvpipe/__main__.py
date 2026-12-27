@@ -23,10 +23,13 @@ def main() -> None:
     args = ap.parse_args()
 
     if args.cmd == "neu":
-        from . import pipeline
+        from . import einrichtung, pipeline
         text = Path(args.datei).read_text(encoding="utf-8") if args.datei else ""
         if not (args.url or text):
             sys.exit("Bitte --url oder --datei angeben.")
+        grund = einrichtung.fehlt()
+        if grund:
+            sys.exit(grund)
         bid = pipeline.neue_bewerbung(args.url, text, args.sprache, fp=lambda s: print("·", s, flush=True))
         print("Ordner:", pipeline.ordner(bid))
     else:

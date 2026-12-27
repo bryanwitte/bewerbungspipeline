@@ -27,12 +27,13 @@ Deine persönlichen Dateien liegen nicht in Git. Beim ersten Start legt das Tool
 - `daten/` mit deinen Stammdaten, Stationen, Regeln und Dokumenten,
 - `vorlage/` mit den Word-Vorlagen für Lebenslauf und Anschreiben.
 
-Danach in dieser Reihenfolge:
+Beim ersten Start führt dich die App unter „Einrichten“ durch alle Schritte und zeigt, was noch fehlt. Eine Bewerbung lässt
+sich erst erstellen, wenn Stammdaten und mindestens eine Station da sind. Im Einzelnen:
 
 1. **Stammdaten:** Reiter „Daten“ → Person öffnen und Name, E-Mail, Telefon, LinkedIn, Ort, Sprachen und Kenntnisse eintragen (oder direkt `daten/person.yaml`). Name und Kontakt landen automatisch im Kopf von Lebenslauf und Anschreiben.
-2. **Foto:** Ein Bewerbungsfoto im Hochformat als `daten/foto.jpg` ablegen. Ohne Foto bleibt ein grauer Platzhalter, auf Englisch wird das Foto standardmäßig weggelassen (`foto:` in `config.yaml`).
+2. **Foto:** Ein Bewerbungsfoto im Hochformat hochladen (liegt dann als `daten/foto.jpg` im Projekt). Ohne Foto bleibt ein grauer Platzhalter, auf Englisch wird das Foto standardmäßig weggelassen (`foto:` in `config.yaml`).
 3. **Motivation und Suchprofil:** Beides fließt ins Anschreiben ein und macht den größten Unterschied zu einem Standardtext.
-   Die Motivation steht in `daten/person.yaml` unter `motivation`, ein bis fünf kurze Punkte in eigenen Worten. Das Suchprofil
+   Die Motivation sind ein bis fünf kurze Punkte in eigenen Worten. Das Suchprofil
    (Zeitraum, Bereiche, Orte) entsteht im Gespräch mit Claude unter Einstellungen → Profil.
 4. **Stationen:** Unter „Daten“ mit „+ Neue Station“ anfangen und dich von Claude befragen lassen (siehe „Daten pflegen“). Zeugnisse und Notenspiegel unter „+ Dokumente“ hochladen.
 5. **Erste Bewerbung:** Link zu einer Stellenanzeige einfügen, prüfen, anmerken. Was du allgemein korrigierst, merkt sich das Tool unter Einstellungen (Zahnrad oben rechts) → Regeln.

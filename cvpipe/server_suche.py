@@ -4,10 +4,10 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Callable, Dict, List, Optional, TypeVar
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from . import (bewertung, emaildienst, firmen, firmenprofile, geschmack, initiativ, kaltmail, kontakte, suchprofil,
+from . import (einrichtung, bewertung, emaildienst, firmen, firmenprofile, geschmack, initiativ, kaltmail, kontakte, suchprofil,
                treffer)
 from .jobs import starten as _job
 
@@ -194,7 +194,7 @@ def treffer_urteil(a: UrteilAnfrage) -> Dict[str, Any]:
         raise HTTPException(404, "Treffer nicht gefunden.")
 
 
-@router.post("/treffer/bewerbung")
+@router.post("/treffer/bewerbung", dependencies=[Depends(einrichtung.bereit)])
 def treffer_bewerbung(a: TrefferAnfrage) -> Dict[str, str]:
     try:
         treffer.finden(a.id)

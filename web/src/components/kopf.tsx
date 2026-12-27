@@ -1,8 +1,8 @@
 import { useCallback } from "react"
 import { ChartNoAxesColumn, House, IdCard, Layers, Search, Settings, Users, type LucideIcon } from "lucide-react"
 import { useBeiAenderung, useDaten } from "@/lib/daten"
-import type { Route } from "@/lib/router"
-import type { Ablauf, Warteschlange } from "@/lib/typen"
+import { umgesehen, type Route } from "@/lib/router"
+import type { Ablauf, Einrichtung, Warteschlange } from "@/lib/typen"
 import { cn } from "@/lib/utils"
 
 type Reiter = { ziel: string; text: string; icon: LucideIcon; gehoert: string[] }
@@ -24,10 +24,13 @@ export function Kopf({ route, befehle, ki }: {
 }) {
   const ablauf = useDaten<Ablauf>("/api/ablauf")
   const ws = useDaten<Warteschlange>("/api/warteschlange")
+  const ein = useDaten<Einrichtung>("/api/einrichtung")
   const neu = useCallback(() => {
     void ablauf.neu()
     void ws.neu()
-  }, [ablauf, ws])
+    void ein.neu()
+  }, [ablauf, ws, ein])
+  const punkte = ein.daten?.punkte ?? []
   useBeiAenderung(neu)
 
   const zahl: Record<string, number | undefined> = {
@@ -48,6 +51,12 @@ export function Kopf({ route, befehle, ki }: {
           <Search className="size-5" strokeWidth={2.2} />
         </Knopf>
       </nav>
+      {ein.daten && !ein.daten.fertig && route.ansicht !== "einrichten" && !(route.ansicht === "heute" && !ein.daten.bereit && !umgesehen()) && (
+        <a href="#einrichten" className="pointer-events-auto absolute top-15 left-4 flex items-center gap-2 rounded-full bg-card/95 px-3 py-1 text-xs font-medium text-foreground no-underline shadow-[0_0_0_1px_var(--border)] hover:bg-muted md:top-3 md:left-6">
+          Einrichten
+          <span className="text-muted-foreground tabular-nums">{punkte.filter((p) => p.erledigt || p.uebersprungen).length} von {punkte.length}</span>
+        </a>
+      )}
       {ki && (
         <a data-tour="modell" href="#verbrauch" aria-label={`KI-Verbrauch anzeigen, ${ki.modelle.join(", ") || ki.anbieter + " bereit"}`}
           className="pointer-events-auto absolute top-15 flex items-center gap-2 rounded-full bg-card/95 px-3 py-1 text-xs font-medium text-muted-foreground no-underline shadow-[0_0_0_1px_var(--border)] hover:text-foreground md:top-3 md:right-6">
