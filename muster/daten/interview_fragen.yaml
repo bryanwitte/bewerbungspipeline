@@ -1,0 +1,60 @@
+# Basisfragen für Interviews. Claude stellt sie nicht stur der Reihe nach, sondern nutzt sie als
+# Checkliste: bereits Bekanntes wird übersprungen, interessante Antworten werden vertieft.
+# Du kannst Fragen ergänzen, löschen oder umformulieren.
+
+arbeit:
+  - {thema: kontext, frage: "Was macht das Unternehmen bzw. die Abteilung, wie groß war dein Team und an wen hast du berichtet?"}
+  - {thema: rahmen, frage: "Wie war der Rahmen: Vertragsart, Stunden pro Woche, genauer Zeitraum, vor Ort oder remote?"}
+  - {thema: aufgaben, frage: "Was waren deine zwei, drei Hauptaufgaben – und wie sah eine typische Woche aus?"}
+  - {thema: verantwortung, frage: "Was hast du eigenständig verantwortet oder entschieden, ohne dass dir jemand den Weg vorgegeben hat?"}
+  - {thema: werkzeuge, frage: "Welche Software, Programmiersprachen, Bibliotheken, Methoden oder Normen hast du konkret benutzt?"}
+  - {thema: ergebnisse, frage: "Was ist konkret dabei herausgekommen? Gibt es Zahlen – Zeitersparnis, Kosten, Stückzahlen, Genauigkeit, Nutzerzahl?"}
+  - {thema: schnittstellen, frage: "Mit wem hast du zusammengearbeitet – andere Fachbereiche, Kunden, Partner, internationale Teams?"}
+  - {thema: herausforderung, frage: "Was war das schwierigste Problem in der Zeit und wie hast du es gelöst?"}
+  - {thema: kommunikation, frage: "Hast du Ergebnisse präsentiert, dokumentiert oder damit eine Entscheidung beeinflusst? Vor wem?"}
+  - {thema: gelernt, frage: "Was konntest du am Ende, was du vorher nicht konntest?"}
+  - {thema: anerkennung, frage: "Gab es besonderes Feedback, eine Zeugnisformulierung, eine Verlängerung oder ein Übernahmeangebot?"}
+  - {thema: vertraulich, frage: "Gibt es etwas, das vertraulich ist und im Lebenslauf nur allgemein oder gar nicht auftauchen darf?"}
+
+ausbildung:
+  - {thema: rahmen, frage: "Zeitraum, (voraussichtliche) Note und Schwerpunkt bzw. Vertiefung?"}
+  - {thema: faecher, frage: "Welche Fächer waren für dich am relevantesten oder haben dir am meisten Spaß gemacht – und warum?"}
+  - {thema: projekte, frage: "Welche Projekt-, Gruppen- oder Laborarbeiten hast du gemacht? Was war deine Rolle und was kam heraus?"}
+  - {thema: abschlussarbeit, frage: "Gab es eine Abschluss- oder Seminararbeit? Fragestellung, Methode, Ergebnis, Note?"}
+  - {thema: werkzeuge, frage: "Welche Tools und Programmiersprachen hast du im Studium wirklich angewendet (nicht nur gehört)?"}
+  - {thema: auszeichnungen, frage: "Stipendien, Auszeichnungen, Bestenlisten oder Tutorentätigkeiten in dieser Zeit?"}
+  - {thema: ausland, frage: "Gab es Auslandsbezug – Kurse auf Englisch, internationale Teams, Austausch?"}
+
+projekt:
+  - {thema: ziel, frage: "Worum geht es im Projekt und warum hast du damit angefangen?"}
+  - {thema: rolle, frage: "Wer ist beteiligt und was genau ist dein Teil?"}
+  - {thema: technik, frage: "Welche Technologien, Tools, Bauteile oder Methoden nutzt du?"}
+  - {thema: stand, frage: "Wie ist der aktuelle Stand – was funktioniert schon, was ist das nächste Ziel?"}
+  - {thema: herausforderung, frage: "Was war technisch die größte Hürde und wie bist du sie angegangen?"}
+  - {thema: zahlen, frage: "Gibt es messbare Eckdaten – Zeitaufwand, Budget, Leistungsdaten, Nutzer?"}
+  - {thema: zeigen, frage: "Gibt es etwas zum Zeigen – GitHub, Video, Fotos, Bericht?"}
+
+engagement:
+  - {thema: organisation, frage: "Was ist das für eine Organisation bzw. Veranstaltung und was ist ihr Zweck?"}
+  - {thema: rolle, frage: "Was war deine Rolle und was hast du konkret gemacht?"}
+  - {thema: umfang, frage: "Wie viel Zeit hast du investiert und wie lange?"}
+  - {thema: verantwortung, frage: "Hattest du Verantwortung für Leute, Budget, Organisation oder Ergebnisse?"}
+  - {thema: ergebnisse, frage: "Was ist dabei herausgekommen – Teilnehmerzahlen, Events, Ergebnisse?"}
+  - {thema: gelernt, frage: "Was hast du dabei gelernt, das auch im Job nützlich ist?"}
+
+auszeichnung:
+  - {thema: wofuer, frage: "Wofür genau gab es die Auszeichnung und was war dafür gefordert?"}
+  - {thema: selektivitaet, frage: "Wie selektiv war das – wie viele Teilnehmende, welche Platzierung?"}
+  - {thema: bezug, frage: "Gibt es einen Bezug zu dem, was du heute machst oder machen willst?"}
+
+# Modus "Was fehlt noch?" – sucht Stationen und Kenntnisse, die noch gar nicht in der Datenbank stehen
+entdecken:
+  - {thema: jobs, frage: "Gab es weitere Jobs, Praktika, Nebenjobs oder Werkstudententätigkeiten – auch kurze oder fachfremde?"}
+  - {thema: uni_projekte, frage: "Welche größeren Uni-Projekte, Hackathons, Wettbewerbe oder Fallstudien hast du gemacht?"}
+  - {thema: eigene_projekte, frage: "Hast du eigene Projekte – gebaut, programmiert, gegründet, verkauft?"}
+  - {thema: kurse, frage: "Online-Kurse, Zertifikate, Workshops oder Sommerschulen?"}
+  - {thema: ehrenamt, frage: "Ehrenamt, Vereine, Hochschulgruppen oder Sport, bei denen du Verantwortung hattest?"}
+  - {thema: ausland, frage: "Auslandsaufenthalte – Reisen, Sprachkurse, Arbeit?"}
+  - {thema: kenntnisse, frage: "Welche Tools, Programmiersprachen oder Methoden kannst du, die nirgends in deinem Lebenslauf auftauchen?"}
+  - {thema: sprachen, frage: "Hast du Sprachzertifikate (z. B. JLPT, TOEFL) oder Niveaus, die man angeben kann?"}
+  - {thema: auszeichnungen, frage: "Stipendien, Preise, Bestenlisten – alles, worauf du stolz bist?"}

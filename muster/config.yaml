@@ -1,0 +1,137 @@
+# Einstellungen der Lebenslauf-Pipeline
+
+# Claude-Modelle (laufen über dein Claude-Abo via Claude Code, keine API-Kosten).
+# Volle Modellnamen (z. B. claude-opus-5-6, claude-sonnet-5-6) oder Aliase (opus | sonnet | haiku – die bedeuten je nach Claude-Code-Version ältere Modelle). Fällt ein Modell aus (z. B. Limit), wird ersatz_modell genutzt.
+modelle:
+  kontakte: claude-sonnet-5-6      # Stellensuche: Ansprechpartner und Kontaktnachrichten
+  entdecken: claude-sonnet-5-6     # Stellensuche: Firmen per Websuche entdecken
+  suche: claude-sonnet-5-6         # Stellensuche: Suchinterview, Suchprofil, Bewertung
+  humanizer: claude-sonnet-5-6     # Anschreiben/E-Mail nach dem Humanizer-Skill überarbeiten
+  analyse: claude-sonnet-5-6       # Stellenanzeige auswerten
+  lebenslauf: claude-opus-5-6      # Lebenslauf zusammenstellen (hier lohnt sich das stärkste Modell)
+  anschreiben: claude-opus-5-6     # Anschreiben + E-Mail
+  feedback: claude-sonnet-5-6      # Feedback umsetzen (Lebenslauf & Anschreiben)
+  auswertung: claude-sonnet-5-6    # Interviews / Freitext in die Datenbank übertragen
+  interview: claude-sonnet-5-6     # Interviewfragen ('haiku' wäre noch sparsamer)
+  kleinkram: claude-sonnet-5-6     # Reparieren, Kürzen, Auffüllen, „Mit Claude ändern“
+  dokumente: claude-sonnet-5-6     # hochgeladene Dokumente lesen
+  ersatz_modell: claude-sonnet-5-5 # Vorgänger als Ersatz, falls das neue Modell gerade nicht verfügbar ist
+# Denkaufwand je Aufgabe (low = schneller und sparsamer). Nicht genannte Aufgaben: Standard.
+effort:
+  kontakte: low   # nur für die Recherche, Nachrichten mit normalem Denkaufwand
+  entdecken: low
+  suche: low
+  interview: low
+  kleinkram: low
+claude_befehl: claude   # Pfad zum Claude-Code-CLI, falls nicht im PATH
+# Codex CLI übernimmt bei einem Claude-Abo-Limit über die lokale ChatGPT-Anmeldung.
+codex:
+  befehl: codex
+  modell: null  # fest für alle Aufgaben; null = je Aufgabe nach codex.modelle
+  modelle:      # je nach Claude-Modell der Aufgabe (siehe modelle: oben)
+    opus: gpt-6.3-astra     # Lebenslauf, Anschreiben
+    sonnet: gpt-6.1-terra   # Firmen vorbereiten, Kontakte, Analyse, Humanizer
+    haiku: gpt-6-luna       # Abgleich in der Warteschlange
+  effort: medium  # Denkaufwand bei Codex, wenn die Aufgabe keinen eigenen hat (effort: oben)
+zeitlimit_sekunden: 600
+
+# Layout
+max_seiten: 1
+kuerzungs_versuche: 2
+chronologisch_sortieren: true   # Einträge je Abschnitt neueste zuerst
+
+# PDF-Erzeugung: auto | word | libreoffice | aus
+pdf: auto
+
+# Web-Oberfläche
+port: 8765
+
+# Dateinamen der fertigen Lebensläufe ({name} und {firma} werden ersetzt, z. B. CV_MaxMustermann_Acme)
+dateiname:
+  de: Lebenslauf_{name}_{firma}
+  en: CV_{name}_{firma}
+auffuellen: true            # bei viel Leerraum unten passende Inhalte ergänzen
+auffuellen_ab_zeilen: 6
+
+# Diktieren: Whisper läuft lokal auf dem Mac (Apple Silicon), kostenlos und offline.
+diktat:
+  motor: auto            # auto (Whisper, falls möglich, sonst Browser) | whisper | browser
+  modell: mlx-community/whisper-large-v3-turbo   # schneller/kleiner: mlx-community/whisper-small-mlx
+  vorladen: true         # Modell beim Start laden, damit das erste Diktat schnell ist
+  zusatzbegriffe: []   # Fachwörter, die richtig geschrieben werden sollen
+
+# Länge je Station (Harvard-Leitfaden: knapp, konkret, eine Seite)
+umfang:
+  woerter_pro_punkt: 22     # max. Wörter je Stichpunkt
+  woerter_pro_station: 60   # max. Wörter je Station insgesamt
+  punkte_pro_station: 4     # max. Stichpunkte je Station
+  woerter_pro_station_prio1: 90   # wichtigste Stationen (Eintrag prio 1) dürfen ausführlicher sein
+  punkte_pro_station_prio1: 5
+zeilen_pro_seite: 46        # Schätzung, falls kein PDF erzeugt werden kann
+
+# Humanizer-Skill: Anschreiben und E-Mail in einem zweiten Durchgang von typischen KI-Mustern befreien
+humanizer:
+  kontakte: true          # Kontaktnachrichten (LinkedIn, E-Mail) ebenfalls überarbeiten
+  anschreiben: true
+
+# Bewerbungsfoto je Sprache. International (englisch) ist ein Lebenslauf ohne Foto Standard
+# (Harvard-Leitfaden, US-Antidiskriminierungsregeln); in Deutschland ist es üblich.
+foto:
+  de: true
+  en: false
+# Kenntnisse als „Label: Werte“ in einer Zeile (gut für Bewerbungsportale/ATS).
+# true = alte Darstellung mit Tabulator-Spalte (sieht ordentlicher aus, ATS trennen aber Label und Werte)
+kenntnisse_tabulator: false
+
+# Zahlen im Lebenslauf/Anschreiben je Region des Arbeitgebers.
+# sparsam = nur exakte, sichere Zahlen (Note, Dauer, Teamgröße) und nur, wenn sie wirklich etwas aussagen; keine Schätzungen
+# normal  = Ergebnisse beziffern, wo die Daten es hergeben (üblich in den USA)
+zahlen:
+  europa: sparsam
+  usa: normal
+
+# Stellensuche: Quellen und Grenzen (Profil, Treffer und Firmen liegen in suche/, nicht in Git)
+suche:
+  websuche_seiten_abrufen: false   # true = Claude darf ganze Seiten laden (gründlicher, deutlich mehr Tokens)
+  notiz_max_zeichen: 300        # Länge der Nachricht zur Vernetzungsanfrage (kostenloses LinkedIn oft nur 200)
+  initiativ_anzahl: 10          # so viele Firmen sucht eine Firmensuche für Initiativbewerbungen höchstens
+  geschmack_alle: 10            # nach so vielen neuen 👍/👎 fasst Claude deine Vorlieben neu zusammen
+  entdecken_anzahl: 12          # so viele Firmen sucht „Firmen entdecken“ höchstens
+  websuche_max_runden: 12       # Obergrenze für Werkzeug-Runden bei der Websuche
+  nachfassen_tage: 7            # Kontakte: nach so vielen Tagen ohne Antwort ans Nachfassen erinnern
+  kaltmail_max_woerter: 90      # Kaltmail an eine Person: höchstens so viele Wörter, ohne Anhang
+  paket_groesse: 25             # Treffer je Bewertungsaufruf (Claude)
+  max_treffer_pro_lauf: 100     # mehr werden pro Klick nicht bewertet, der Rest beim nächsten Klick
+  quellen: [arbeitsagentur, arbeitnow, firmen]   # welche Quellen ein Suchlauf abfragt; „linkedin“ geht auch, LinkedIn verbietet automatisches Abrufen aber (siehe README)
+  max_alter_tage: 45            # ältere Anzeigen werden ignoriert
+  ba_max: 50                    # Treffer je Suchbegriff bei der Arbeitsagentur
+  arbeitnow_seiten: 3           # Arbeitnow hat keine Suche: so viele Seiten mit je 300 neuesten Anzeigen
+  linkedin_ort: Germany         # Ort für die LinkedIn-Gastsuche (ohne Login)
+  linkedin_max_seiten: 2        # je Suchbegriff, etwa 10 Treffer pro Seite
+  linkedin_pause_sekunden: 2    # Pause zwischen zwei LinkedIn-Anfragen
+
+# Gestaltung neu erzeugter Dateien (die Vorlagen in vorlage/ bleiben unverändert). Zeile löschen = wie in der Vorlage.
+gestaltung:
+  ueberschrift_farbe: "37AE2A"   # Abschnittsüberschriften im Lebenslauf (Vorlage: 00BC00)
+  foto_abstand_oben_mm: 11.1     # Foto im Kopf von Lebenslauf und Anschreiben, Abstand zur Blattoberkante (Vorlage: 8.5)
+
+# Zeitzone für das Datum im Anschreiben (Sitz des Unternehmens, nicht die Uhr des Rechners, z. B. bei Arbeit aus dem Ausland)
+zeitzone: Europe/Berlin
+
+# Allgemeine Entscheidungen aus Anmerkungen ohne Rückfrage als Regel merken (false = aus)
+regeln_lernen: true
+
+# Zeile „Anlagen“ unter dem Anschreiben (false = nie, außer eine Anmerkung verlangt sie)
+anschreiben_anlagenzeile: true
+
+warteschlange:
+  anschreiben: auto          # nur wenn verlangt; alternativ immer oder nie
+  parallel_links: 1          # so viele Stellenlinks werden gleichzeitig bearbeitet
+
+# Ablauf je Firma (Reiter „Heute“): Reihenfolge von Kaltmail und Bewerbung, Fristen in Tagen
+ablauf:
+  kontakt_zuerst_tage: 4      # Scale-up, Konzern, Big Tech, Beratung: so lange auf die Kaltmail warten, dann trotzdem bewerben
+  initiativ_tage: 14          # Initiativ: so lange nach der ersten Kaltmail warten, dann Initiativbewerbung
+  max_kontakte: 2             # so viele Personen je Firma höchstens anschreiben, nacheinander
+  parallel_firmen: 2          # so viele Firmen „Firmen vorbereiten“ gleichzeitig bearbeitet
+  aus_warteschlange: true     # Links aus der Warteschlange bekommen automatisch einen Ablauf

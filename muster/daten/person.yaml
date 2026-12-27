@@ -1,0 +1,35 @@
+# Persönliche Stammdaten + Kenntnis-Inventar. Am einfachsten in der Oberfläche unter „Daten“ bearbeiten.
+# Name, Kontakt und Foto setzt die Pipeline in den Kopf von Lebenslauf und Anschreiben.
+
+name: Max Mustermann
+email: max.mustermann@example.com
+telefon: +49 170 0000000
+linkedin: linkedin.com/in/maxmustermann   # leer lassen, wenn nicht gewünscht
+foto: foto.jpg        # Datei in daten/ ablegen (Hochformat). Fehlt sie, bleibt der graue Platzhalter.
+ort:
+  de: Berlin, Deutschland
+  en: Berlin, Germany
+
+# Berufsbezeichnungen, aus denen die Pipeline je Stelle wählen bzw. die sie leicht anpassen darf
+headlines:
+  de: [Wirtschaftsingenieur]
+  en: [Industrial Engineer]
+
+# Sprachkenntnisse (werden so in den Lebenslauf übernommen)
+sprachen:
+  - {de: Deutsch, en: German, niveau_de: Muttersprache, niveau_en: native}
+  - {de: Englisch, en: English, niveau_de: verhandlungssicher, niveau_en: fluent}
+
+# Kenntnis-Inventar: NUR was hier steht, darf in die Kenntnisse-Zeilen.
+# niveau: grundlagen | gut | sehr gut   –   kontext: wo eingesetzt (Station-IDs oder Freitext)
+kenntnisse:
+  - name: MS Excel
+    kategorie: Software
+    niveau: gut
+    kontext: [Studium]
+
+# Persönliche Motivation und Vision. Fließt bei Startups und Rollen mit Verantwortung kurz ins Anschreiben ein
+# (1–2 Sätze, nur Punkte, die zur Firma passen). Quelle im Anschreiben: person.motivation.<id>
+motivation: []
+#  - id: gruenden
+#    text: Ich will irgendwann selbst gründen und suche deshalb Rollen mit viel Verantwortung.

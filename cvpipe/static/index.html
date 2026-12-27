@@ -1,0 +1,1969 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lebenslauf-Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f2; --panel:#fff; --ink:#1a1a1a; --muted:#6f716c; --line:#e1e3dd;
+  --accent:#00bc00; --accent-ink:#007a00; --accent-soft:#e6f7e3; --dark:#0d1410;
+  --warn:#b26a00; --warn-soft:#fff3df; --bad:#b3261e; --bad-soft:#fde8e6;
+  --mono:"Space Mono",ui-monospace,Menlo,monospace; --sans:"Josefin Sans",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans)}
+header{background:var(--dark);color:#fff;display:flex;align-items:center;gap:28px;padding:0 24px;height:56px;position:sticky;top:0;z-index:5}
+header .logo{font:700 15px var(--mono);letter-spacing:.04em}
+header .logo b{color:var(--accent)}
+header nav{display:flex;gap:4px}
+header nav a{color:#c9d1c9;text-decoration:none;padding:8px 12px;border-radius:6px;font-size:14px}
+header nav a.on,header nav a:hover{background:#1f2a22;color:#fff}
+header .st{margin-left:14px;font-size:12px;color:#9aa59b;font-family:var(--mono)}
+main{max-width:1500px;margin:0 auto;padding:24px}
+h1,h2,h3{font-family:var(--mono);font-weight:700;margin:0 0 12px}
+h1{font-size:20px} h2{font-size:16px;color:var(--accent-ink)} h3{font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+input[type=text],input[type=url],textarea,select{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+textarea.code{font:13px/1.5 var(--mono);min-height:420px;white-space:pre;tab-size:2}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+button{font:600 14px var(--sans);border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:var(--ink);color:#fff}
+button.primary{background:var(--accent);color:#04210a}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.small{padding:5px 10px;font-size:13px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)} .small{font-size:13px}
+a{color:var(--accent-ink);text-underline-offset:2px}
+.kosten{font:11px var(--mono);color:var(--muted);margin-left:2px;white-space:nowrap}
+.linkknopf{background:none;border:0;padding:4px 6px;color:var(--accent-ink);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.linkknopf:disabled{opacity:.45}
+.naechster{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--accent-soft);border:1px solid #c9ebc3;border-radius:8px;padding:10px 12px;margin-top:10px}
+.naechster .was{font-size:13px;font-weight:600;margin-right:4px}
+button.top{background:var(--accent-ink);color:#fff}
+.card.top{border-left:4px solid var(--accent)}
+button.nein{color:var(--bad)}
+.list a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:inherit;border:1px solid transparent}
+.list a:hover{background:var(--bg);border-color:var(--line)}
+.list .t{font-weight:600} .list .s{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font:12px var(--mono);padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.chip.ok{background:var(--accent-soft);border-color:#bfe8b8;color:var(--accent-ink)}
+.chip.mid{background:var(--warn-soft);border-color:#f2d6a8;color:var(--warn)}
+.chip.bad{background:var(--bad-soft);border-color:#f3c3be;color:var(--bad)}
+.progress{margin-top:16px;padding:14px;border-radius:8px;background:var(--dark);color:#cfe9cf;font:13px/1.7 var(--mono)}
+.progress .cur::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--accent);animation:p 1s infinite}
+@keyframes p{50%{opacity:.2}}
+.err{background:var(--bad-soft);color:var(--bad);padding:10px 12px;border-radius:8px;margin-top:12px;white-space:pre-wrap}
+.okmsg{background:var(--accent-soft);color:var(--accent-ink);padding:10px 12px;border-radius:8px;margin-top:12px;white-space:pre-wrap}
+iframe.pdf{width:100%;height:calc(100vh - 190px);min-height:600px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.topbar{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.topbar .grow{flex:1;min-width:260px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 16px}
+.schritte{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 18px}
+@media(max-width:900px){.schritte{grid-template-columns:1fr 1fr}}
+.schritt{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400}
+.schritt:hover{border-color:var(--accent)}
+.schritt .nr{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--mono);background:var(--bg);border:1px solid var(--line)}
+.schritt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.schritt.on .nr,.schritt.fertig .nr{background:var(--accent);border-color:var(--accent);color:#04210a}
+.schritt .t{font-weight:600;font-size:14px}.schritt .s{font-size:12px;color:var(--muted)}
+.schritt .z{margin-left:auto;font:12px var(--mono);color:var(--accent-ink);white-space:nowrap}
+.wahl{display:flex;flex-wrap:wrap;gap:8px}
+.wahl button{background:var(--panel);color:var(--ink);border:1px solid var(--line);text-align:left;font-weight:400}
+.wahl button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft)}
+.tabs button{background:none;color:var(--muted);border-radius:0;padding:8px 12px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.cv{max-height:calc(100vh - 330px);overflow:auto;padding-right:6px}
+.sec{margin:14px 0 6px;font:700 13px var(--mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.05em}
+.ent{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+.ent .h{display:flex;gap:8px;align-items:baseline}
+.ent .h .tt{font-weight:600;flex:1}
+.ent .h .d{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.ent .sub{font-size:13px;color:var(--muted)}
+.pt{display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:14px}
+.pt .tx{flex:1}
+.pt .tx::before{content:"•";color:var(--accent);margin-right:6px}
+.cbtn{background:none;color:var(--muted);border:1px dashed var(--line);padding:1px 7px;font-size:12px;border-radius:6px;flex:none}
+.cbtn.has{border-style:solid;border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+.cin{margin:6px 0 2px 14px}
+.cin textarea{min-height:56px;font-size:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.card .q{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:12px var(--mono);color:var(--muted);font-weight:400}
+.stlist .item{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.stlist .item:hover,.stlist .item.on{background:var(--bg);border-color:var(--line)}
+.stlist .item .t{flex:1;font-weight:600;font-size:14px}
+.off{opacity:.5}
+.hidden{display:none!important}
+.micwrap{position:relative}
+.micwrap textarea{padding-right:52px;padding-bottom:44px}
+.mic{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.mic svg{width:18px;height:18px}
+.mic.on{background:var(--bad);color:#fff;border-color:var(--bad);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}70%{box-shadow:0 0 0 10px rgba(179,38,30,0)}100%{box-shadow:0 0 0 0 rgba(179,38,30,0)}}
+.mic.busy{opacity:.6;animation:none}
+.micinfo{position:absolute;right:76px;bottom:14px;font:11px var(--mono);color:var(--bad);pointer-events:none}
+.miclang{position:absolute;right:50px;bottom:14px;font:11px var(--mono);color:var(--muted);background:none;padding:2px 4px;border:0;cursor:pointer}
+.chat{display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 380px);min-height:200px;overflow:auto;padding:4px 4px 8px}
+.bub{max-width:88%;padding:11px 14px;border-radius:12px;font-size:15px;white-space:pre-wrap}
+.bub.q{background:var(--dark);color:#eef3ee;border-bottom-left-radius:4px;align-self:flex-start}
+.bub.q .meta{font:11px var(--mono);color:#93a394;margin-bottom:4px;white-space:normal}
+.bub.a{background:var(--accent-soft);border:1px solid #c9ebc3;border-bottom-right-radius:4px;align-self:flex-end}
+.bub.a.skip{background:var(--bg);border-color:var(--line);color:var(--muted);font-style:italic}
+.bub .edit{font-size:12px;color:var(--accent-ink);cursor:pointer;margin-left:8px;opacity:.7}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);transition:width .4s}
+.typing{align-self:flex-start;color:var(--muted);font:13px var(--mono)}
+.stv b{font-weight:600}
+ul.fakten{margin:6px 0 0;padding-left:18px}
+ul.fakten li{margin:8px 0;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip.tool{background:#eef3ff;border-color:#d5def7;color:#2b4aa0}
+.warnline{color:var(--warn);margin-top:3px}
+.grid-f{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:700px){.grid-f{grid-template-columns:1fr}}
+.form label{margin:10px 0 4px}
+.form label input,.form label select,.form label textarea{margin-top:4px}
+.fcard{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;background:var(--bg)}
+.fcard .x{float:right;background:none;color:var(--bad);padding:0 4px;font-size:18px}
+.dlayout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.side{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;padding:16px}
+@media(max-width:900px){.dlayout{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.grp{margin:2px 0}
+.grp-h{display:flex;align-items:center;gap:8px;width:100%;background:none;color:var(--ink);padding:8px 6px;border-radius:6px;font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.grp-h:hover{background:var(--bg)}
+.chev{display:inline-block;transition:transform .15s;color:var(--muted)}
+.chev.auf{transform:rotate(90deg)}
+.grp-b .item{padding:7px 10px 7px 24px}
+.side .item{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;font-size:14px}
+.side .item:hover,.side .item.on{background:var(--bg);border-color:var(--line)}
+.side .item .t{flex:1;font-weight:600}
+.side .x{background:none;color:var(--muted);padding:0 4px;font-size:16px}
+.side .x:hover{color:var(--bad)}
+.side .item input[type=checkbox]{width:auto;flex:none}
+.ring{--c:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;border-radius:50%;
+  background:conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));vertical-align:middle}
+.ring.gut{--c:var(--accent)} .ring.mittel{--c:#e0a020} .ring.luecken{--c:var(--bad)}
+.ring.gross{width:46px;height:46px;-webkit-mask:none;mask:none;position:relative}
+.ring.gross::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--panel)}
+.ring.gross b{position:relative;font:700 13px var(--mono)}
+.vbox{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.vbox.gut{background:var(--accent-soft);border-color:#bfe8b8}.vbox.mittel{background:var(--warn-soft);border-color:#f2d6a8}.vbox.luecken{background:var(--bad-soft);border-color:#f3c3be}
+.uebersichtsleiste{display:flex;gap:12px;align-items:center;padding:2px 4px 10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.uebersichtsleiste>span{display:inline-flex;gap:5px;align-items:center}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+.side.over{outline:2px dashed var(--accent);outline-offset:-4px}
+.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.md{font-size:14px;line-height:1.55;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;max-height:480px;overflow:auto}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--sans);font-weight:600;color:var(--ink);margin:12px 0 6px}
+.md h1{font-size:18px}.md h2{font-size:16px}.md h3,.md h4{font-size:15px}
+.md table{margin:8px 0}.md td,.md th{border:1px solid var(--line);padding:4px 8px}
+.bewertung{background:var(--warn-soft);border:1px solid #f2d6a8;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px}
+details.yaml summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:18px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.bwlayout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);gap:20px;align-items:start}
+@media(max-width:1000px){.bwlayout{grid-template-columns:1fr}}
+.rside{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+.seite{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin:0 auto 16px;max-width:860px;cursor:text;user-select:none}
+.seite img{display:block;width:100%;height:100%;border-radius:6px}
+.hl{position:absolute;background:rgba(0,188,0,.14);border-radius:3px;pointer-events:none;display:none}
+.pin{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;padding:0;background:var(--warn);color:#fff;font:700 11px var(--mono);box-shadow:0 1px 5px rgba(0,0,0,.35);z-index:2;border:2px solid #fff}
+.pop{position:absolute;z-index:4;width:320px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px;cursor:auto;user-select:text}
+.pop .q{font-size:12px;color:var(--muted);margin-bottom:6px;max-height:56px;overflow:hidden}
+.pop textarea{min-height:76px;font-size:14px}
+.papier{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:36px 44px;max-width:860px;margin:0 auto 16px;font-size:13.5px;line-height:1.45}
+.papier .pz{border-radius:4px;padding:2px 5px;margin:0 -5px;cursor:pointer}
+.papier .pz:hover{background:rgba(0,188,0,.1)}
+.papier .ppt{padding-left:16px;text-indent:-11px}
+.papier .psec{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);border-bottom:1px solid var(--line);margin:16px 0 6px;padding-bottom:3px}
+.papier .pent{display:flex;gap:8px;margin-top:6px}.papier .pent b{flex:1}
+.warnbox{background:var(--warn-soft);border:1px solid #f2d6a8;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.brow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;border:1px solid transparent}
+.brow:hover{background:var(--bg);border-color:var(--line)}
+.brow a{text-decoration:none;color:inherit}
+.brow .x,.annitem .x{background:none;color:var(--muted);padding:0 6px;font-size:18px}
+.brow .x:hover,.annitem .x:hover{color:var(--bad)}
+.stsel{width:auto;font:12px var(--mono);padding:5px 10px;border-radius:99px;background:var(--bg)}
+.st-abgeschickt{background:#eef3ff!important;color:#2b4aa0;border-color:#d5def7!important}
+.st-rueckmeldung{background:var(--warn-soft)!important;color:var(--warn);border-color:#f2d6a8!important}
+.st-gespraech,.st-angebot{background:var(--accent-soft)!important;color:var(--accent-ink);border-color:#bfe8b8!important}
+.st-abgelehnt{background:var(--bad-soft)!important;color:var(--bad);border-color:#f3c3be!important}
+.st-zurueckgezogen{opacity:.6}
+.ring.gross.m{width:34px;height:34px}.ring.gross.m::before{inset:4px}.ring.gross.m b{font-size:11px}
+.overlay{position:fixed;inset:0;background:rgba(10,15,12,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto}
+.modal{width:min(640px,100%)}
+.modal .x{background:none;color:var(--muted);padding:0 6px}
+.chk{color:var(--ink);margin:8px 0;gap:8px}.chk input{width:auto}
+.annitem{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0;font-size:14px;cursor:pointer}
+.annitem:hover{background:var(--bg)}
+.pinn{flex:none;width:20px;height:20px;border-radius:50%;background:var(--warn);color:#fff;font:700 10px/20px var(--mono);text-align:center}
+.menu{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;z-index:6;min-width:240px}
+.menu button{background:none;color:var(--ink);text-align:left;padding:8px 10px;font-weight:400}
+.menu button:hover{background:var(--bg)}
+details>summary{list-style:none}details>summary::before{content:"▸ ";}details[open]>summary::before{content:"▾ ";}
+details.yaml>summary::before{content:""}
+.zahnrad{background:none;color:#c9d1c9;padding:6px;border-radius:6px;display:flex}
+.zahnrad:hover{background:#1f2a22;color:#fff}.zahnrad svg{width:20px;height:20px}
+.einstzeile{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.schalter{position:relative;display:inline-block;width:40px;height:22px;margin:0;flex:none}
+.schalter input{opacity:0;width:0;height:0}
+.schalter span{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:.15s}
+.schalter span::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.schalter input:checked+span{background:var(--accent)}.schalter input:checked+span::before{transform:translateX(18px)}
+.stat{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kachel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kachel .w{font:700 26px var(--mono);line-height:1.1}.kachel .t{font-size:13px;color:var(--muted);margin-top:4px}
+.kachel .s{font:11px var(--mono);color:var(--muted);margin-top:6px}
+.kachel.gut .w{color:var(--accent-ink)}.kachel.schlecht .w{color:var(--bad)}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .lab{font:12px var(--sans);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.chart .leise{fill:var(--muted)}
+.chart .achse{font:11px var(--mono);fill:var(--muted)}
+.chart .raster{stroke:#eceee9;stroke-width:1}.chart .basis{stroke:#c9cdc6;stroke-width:1}
+.chart [data-tip]:hover{opacity:.85}
+.heat{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.heat td{height:34px;text-align:center;vertical-align:middle;border-radius:6px;font:12px var(--mono);border:0;padding:0}
+.heat th{font:11px var(--mono);color:var(--muted);border:0;text-align:center;padding:2px}
+.heat tr th:first-child{text-align:left;width:34px}
+.fakten th{width:130px;font:12px var(--mono);color:var(--muted);vertical-align:top}
+.balken .bz{display:grid;grid-template-columns:160px 1fr 150px;gap:12px;align-items:center;padding:5px 0}
+.balken .n{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.balken .z{font:12px var(--mono)}
+.balken .spur{height:16px}
+.balken .voll{height:100%;background:#a8dca0;border-radius:0 4px 4px 0;overflow:hidden;min-width:3px}
+.balken .teil{height:100%;background:var(--accent-ink)}
+.sttip{position:fixed;z-index:30;pointer-events:none;background:var(--dark);color:#fff;font:12px var(--sans);padding:6px 9px;border-radius:6px;max-width:320px}
+.anbieter-meldung{position:fixed;z-index:40;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 16px;border-radius:8px;background:var(--dark);color:#fff;font:14px/1.5 var(--sans)}
+.sulist{width:100%;border-collapse:collapse}
+.sulist td{padding:9px 6px;vertical-align:middle}
+.sulist tr.zeile:hover{background:var(--bg)}
+.sulist .titel{background:none;color:var(--ink);padding:0;font-weight:600;text-align:left;font-size:14px}
+.sulist .titel:hover{text-decoration:underline}
+.sulist .akt{white-space:nowrap;text-align:right}
+.sulist .akt button{margin-left:4px}
+.sulist tr.detail td{background:var(--bg);border-bottom:1px solid var(--line);padding:4px 14px 14px}
+.massen{position:sticky;top:56px;z-index:3;background:var(--dark);color:#fff;border-radius:8px;padding:8px 12px;margin:8px 0;display:flex;gap:10px;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CV<b>/</b>PIPELINE</div>
+  <nav>
+    <a href="#heute" data-nav="heute">Heute</a>
+    <a href="#liste" data-nav="liste">Bewerbungen</a>
+    <a href="#suche" data-nav="suche">Stellensuche</a>
+    <a href="#daten" data-nav="daten">Daten</a>
+    <a href="#statistik" data-nav="statistik">Statistik</a>
+  </nav>
+  <a href="/app/" style="margin-left:auto;white-space:nowrap;flex:none;color:#c9d1c9;font-size:13px;text-decoration:none;padding:6px 10px;border:1px solid #2c3a30;border-radius:6px" title="Zur neuen Oberfläche">Neue Ansicht ›</a>
+  <a class="st" id="status" href="#verbrauch" style="text-decoration:none" title="Verbrauch anzeigen">…</a>
+  <button class="zahnrad" id="einstKnopf" title="Einstellungen und Regeln" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+</header>
+<main id="app"></main>
+<div id="anbieter-meldung" class="anbieter-meldung" role="status" hidden></div>
+
+<script src="/static/suche.js"></script>
+<script src="/static/suche_finden.js"></script>
+<script src="/static/suche_filter.js"></script>
+<script src="/static/suche_sichten.js"></script>
+<script src="/static/suche_kontakte.js"></script>
+<script src="/static/suche_kaltmail.js"></script>
+<script src="/static/heute.js"></script>
+<script src="/static/statistik.js"></script>
+<script src="/static/einstellungen.js"></script>
+<script src="/static/warteschlange.js"></script>
+<script>
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app = $("#app");
+
+async function api(path, opts={}) {
+  const r = await fetch(path, {headers:{"Content-Type":"application/json"}, ...opts,
+    body: opts.body && typeof opts.body !== "string" ? JSON.stringify(opts.body) : opts.body});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.detail || r.statusText); e.status = r.status; throw e; }
+  return d;
+}
+
+const anbieterWechselSchluessel = "cvpipe:anbieterwechsel";
+let letzterAnbieterWechsel = sessionStorage.getItem(anbieterWechselSchluessel);
+let anbieterMeldungTimer;
+async function anbieterPruefen() {
+  try {
+    const wechsel = await api("/api/ki/anbieter");
+    const modell = (wechsel.modelle || []).join(" · ") || (wechsel.anbieter === "codex" ? "Codex" : "Claude");
+    $("#status").textContent = modell + " · Verbrauch ›";
+    if (wechsel.id && wechsel.id !== letzterAnbieterWechsel && (letzterAnbieterWechsel !== null || wechsel.anbieter === "codex")) {
+      const meldung = $("#anbieter-meldung");
+      meldung.hidden = false;
+      meldung.textContent = wechsel.meldung;
+      clearTimeout(anbieterMeldungTimer);
+      anbieterMeldungTimer = setTimeout(() => { meldung.hidden = true; }, 6500);
+    }
+    letzterAnbieterWechsel = wechsel.id;
+    sessionStorage.setItem(anbieterWechselSchluessel, letzterAnbieterWechsel);
+  } catch { /* Die Abfrage läuft bei einem kurzen Serverausfall weiter. */ }
+  setTimeout(anbieterPruefen, 1500);
+}
+anbieterPruefen();
+
+function warte(jid, box) {
+  return new Promise((ok, fail) => {
+    const tick = async () => {
+      let j; try { j = await api("/api/jobs/" + jid); } catch (e) { return fail(e); }
+      box.innerHTML = '<div class="progress">' + j.schritte.map((s,i) =>
+        `<div class="${i === j.schritte.length-1 && j.status === "laeuft" ? "cur" : ""}">› ${esc(s)}</div>`).join("") +
+        (j.status === "laeuft" && !j.schritte.length ? '<div class="cur">› startet …</div>' : "") + "</div>";
+      if (j.status === "fertig") return ok(j.ergebnis);
+      if (j.status === "fehler") return fail(new Error(j.fehler));
+      setTimeout(tick, 1200);
+    };
+    tick();
+  });
+}
+
+// ------------------------------------------------------------------ Router
+window.addEventListener("hashchange", route);
+function route() {
+  document.querySelectorAll(".overlay").forEach(o => o.remove());
+  const h = location.hash.slice(1) || "liste";
+  const [view, arg] = h.split("/");
+  const nav = {b: "liste", neu: "liste", dokumente: "daten", regeln: "liste"}[view] || view;
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === nav));
+  ({neu: () => viewListe("neu"), liste: viewListe, b: viewBewerbung, daten: viewDaten, verbrauch: viewVerbrauch,
+    interview: a => location.replace("#daten" + (a ? "/iv:" + a : "/fehlt")), dokumente: () => location.replace("#daten/dokumente"),
+    regeln: () => { viewListe(""); einstellungenOeffnen("regeln"); }, suche: viewSuche, statistik: viewStatistik, heute: viewHeute}[view] || viewListe)(decodeURIComponent(arg || ""));
+}
+
+// ------------------------------------------------------------------ Diktieren
+// Whisper (lokal auf dem Mac, hohe Qualität): Browser nimmt auf → Server transkribiert.
+// Fallback: Spracherkennung des Browsers (Web Speech API), falls Whisper nicht verfügbar ist.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let MIC_LANG = "de-DE";
+try { MIC_LANG = localStorage.getItem("micLang") || "de-DE"; } catch (e) {}
+const MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>';
+let MIC_AKTIV = null;  // async-Funktion zum Beenden der laufenden Aufnahme (nur eine gleichzeitig)
+const DIKTAT = fetch("/api/diktat").then(r => r.json()).catch(() => ({motor: "browser"}));
+
+function einfuegen(ta, text) {
+  if (!text) return;
+  const vorher = ta.value;
+  ta.value = vorher + (vorher && !/\s$/.test(vorher) ? " " : "") + text;
+  ta.dispatchEvent(new Event("input"));
+}
+
+async function whisperAufnahme(ta, btn, info) {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+  } catch (e) { alert("Kein Mikrofonzugriff – bitte im Browser für 127.0.0.1 erlauben."); return; }
+  let ctx, quelle;
+  try { ctx = new AudioContext({sampleRate: 16000}); quelle = ctx.createMediaStreamSource(stream); }
+  catch (e) { ctx = new AudioContext(); quelle = ctx.createMediaStreamSource(stream); }
+  const proc = ctx.createScriptProcessor(4096, 1, 1);
+  const teile = [];
+  proc.onaudioprocess = e => teile.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  quelle.connect(proc); proc.connect(ctx.destination);
+  const t0 = Date.now();
+  btn.classList.add("on"); btn.title = "Aufnahme beenden";
+  const uhr = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); info.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 250);
+  info.textContent = "0:00";
+  let beendet = null;
+  const stop = () => beendet || (beendet = (async () => {
+    clearInterval(uhr);
+    proc.disconnect(); quelle.disconnect(); stream.getTracks().forEach(t => t.stop());
+    const rate = ctx.sampleRate; await ctx.close();
+    btn.classList.remove("on"); btn.classList.add("busy"); btn.disabled = true; info.textContent = "erkennt …";
+    const laenge = teile.reduce((n, t) => n + t.length, 0), audio = new Float32Array(laenge);
+    let o = 0; for (const t of teile) { audio.set(t, o); o += t.length; }
+    try {
+      const r = await fetch(`/api/diktat?rate=${rate}&sprache=${MIC_LANG.slice(0, 2)}`, {method: "POST", body: audio.buffer, headers: {"Content-Type": "application/octet-stream"}});
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || r.statusText);
+      einfuegen(ta, d.text);
+      info.textContent = d.text ? "" : (d.info || "nichts erkannt");
+      if (!d.text) setTimeout(() => { if (info.textContent !== "erkennt …") info.textContent = ""; }, 4000);
+    } catch (e) { info.textContent = ""; alert("Diktat fehlgeschlagen: " + e.message); }
+    btn.classList.remove("busy"); btn.disabled = false; btn.title = "Diktieren";
+    if (MIC_AKTIV === stop) MIC_AKTIV = null;
+    ta.focus();
+  })());
+  MIC_AKTIV = stop;
+  return stop;
+}
+
+function browserAufnahme(ta, btn) {
+  let rec = new SR(), basis = ta.value && !/\s$/.test(ta.value) ? ta.value + " " : ta.value;
+  rec.lang = MIC_LANG; rec.continuous = true; rec.interimResults = true;
+  const stop = async () => { if (rec) { rec.onend = null; rec.stop(); } rec = null; btn.classList.remove("on"); if (MIC_AKTIV === stop) MIC_AKTIV = null; };
+  rec.onresult = e => {
+    let fin = "", zwischen = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) fin += t; else zwischen += t;
+    }
+    if (fin) basis += fin.trim() + " ";
+    ta.value = basis + zwischen;
+    ta.dispatchEvent(new Event("input"));
+  };
+  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { alert("Mikrofonzugriff wurde verweigert."); stop(); } };
+  rec.onend = () => { if (rec) { try { rec.start(); } catch (err) { stop(); } } };
+  rec.start(); btn.classList.add("on"); MIC_AKTIV = stop; ta.focus();
+  return stop;
+}
+
+function mikrofone(root = document) {
+  root.querySelectorAll("textarea[data-mic]").forEach(ta => {
+    if (ta.parentElement.classList.contains("micwrap")) return;
+    const wrap = document.createElement("div"); wrap.className = "micwrap";
+    ta.parentNode.insertBefore(wrap, ta); wrap.appendChild(ta);
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "mic"; btn.innerHTML = MIC_SVG;
+    const lang = document.createElement("button"); lang.type = "button"; lang.className = "miclang";
+    lang.textContent = MIC_LANG.slice(0, 2).toUpperCase(); lang.title = "Diktiersprache wechseln";
+    const info = document.createElement("span"); info.className = "micinfo";
+    wrap.appendChild(info); wrap.appendChild(lang); wrap.appendChild(btn);
+    lang.onclick = () => {
+      MIC_LANG = MIC_LANG === "de-DE" ? "en-US" : "de-DE";
+      try { localStorage.setItem("micLang", MIC_LANG); } catch (e) {}
+      document.querySelectorAll(".miclang").forEach(l => l.textContent = MIC_LANG.slice(0, 2).toUpperCase());
+    };
+    let stop = null;
+    DIKTAT.then(d => {
+      const whisper = d.motor === "whisper";
+      if (!whisper && !SR) { btn.disabled = true; btn.title = "Dieser Browser kann nicht diktieren – nutze die macOS-Diktierfunktion (zweimal Fn bzw. Mikrofon-Taste)."; return; }
+      btn.title = whisper ? "Diktieren (Whisper, lokal) – nochmal klicken zum Beenden" : "Diktieren (Browser-Erkennung) – nochmal klicken zum Beenden";
+      btn.onclick = async () => {
+        if (stop && MIC_AKTIV === stop) { const s = stop; stop = null; return s(); }
+        if (MIC_AKTIV) await MIC_AKTIV();
+        stop = whisper ? await whisperAufnahme(ta, btn, info) : browserAufnahme(ta, btn);
+      };
+    });
+  });
+}
+
+api("/api/status").then(s => {
+  $("#status").title = s.claude.info + " · PDF: " + (s.pdf || "aus");
+}).catch(() => {});
+
+const LEADS = {portal: "Stellenanzeige (Portal / Karriereseite)", initiativ: "Initiativbewerbung", empfehlung: "Persönlicher Kontakt / Empfehlung",
+  kontakt_portal: "Kontakt + offizielle Bewerbung übers Portal", recruiter: "Recruiter hat mich angesprochen", event: "Messe / Event", andere: "Andere …"};
+const TYPEN = {startup: "Startup (früh)", scaleup: "Scale-up", mittelstand: "Mittelstand / KMU", konzern: "Großkonzern",
+  big_tech: "US Big Tech", forschung: "Forschung / Institut", beratung: "Beratung", andere: "Allgemein"};
+function stilFelder(prefix, stil, erkannt) {
+  const e = erkannt || {};
+  const typAuto = e.unternehmenstyp ? `automatisch (erkannt: ${TYPEN[e.unternehmenstyp] || e.unternehmenstyp})` : "automatisch (aus der Anzeige)";
+  const anAuto = e.anrede_form && e.anrede_form !== "unklar" ? `automatisch (Anzeige: ${e.anrede_form === "du" ? "Du" : "Sie"})` : "automatisch (wie die Anzeige, sonst Sie)";
+  return `<div class="grid-f"><div><label>Unternehmenstyp (bestimmt Ton und Länge des Anschreibens)</label>
+      <select id="${prefix}Typ"><option value="auto">${esc(typAuto)}</option>${Object.entries(TYPEN).map(([k, v]) => `<option value="${k}" ${k === stil?.typ ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    <div><label>Anrede</label><select id="${prefix}Anrede"><option value="auto">${esc(anAuto)}</option>
+      <option value="sie" ${stil?.anrede === "sie" ? "selected" : ""}>Sie</option><option value="du" ${stil?.anrede === "du" ? "selected" : ""}>Du</option></select></div></div>`;
+}
+let STATUS_LISTE = {entwurf: "Entwurf", abgeschickt: "Abgeschickt", rueckmeldung: "In Prüfung", gespraech: "Vorstellungsgespräch",
+  angebot: "Angebot", abgelehnt: "Abgelehnt", zurueckgezogen: "Zurückgezogen"};
+const EMPF = {bewerben: ["Bewerben", "ok"], bewerben_mit_luecken: ["Bewerben – mit Lücken", "mid"], eher_nicht: ["Eher nicht", "bad"]};
+const GEWICHT = {hoch: "bad", mittel: "mid", niedrig: ""};
+const passStufe = s => s >= 75 ? "gut" : s >= 50 ? "mittel" : "luecken";
+function passRing(score, gross = false, klein = false) {
+  if (score == null) return "";
+  return `<span class="ring ${passStufe(score)}${gross ? " gross" : ""}${klein ? " m" : ""}" style="--p:${score}" title="Passung ${score} %">${gross ? `<b>${score}</b>` : ""}</span>`;
+}
+const datumKurz = s => (s || "").replace("T", " ").slice(0, 16);
+function statusSelect(aktuell, id = "") {
+  return `<select class="stsel st-${esc(aktuell)}" ${id ? `id="${id}"` : "data-st"}>${Object.entries(STATUS_LISTE)
+    .map(([k, v]) => `<option value="${k}" ${k === aktuell ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
+}
+
+// ------------------------------------------------------------------ Bewerbungen (Liste + Neu)
+let LFILTER = "alle", BLISTE = [];
+
+async function viewListe(arg) {
+  app.innerHTML = `<div class="panel" style="max-width:1100px;margin:0 auto">
+    <div class="row" style="justify-content:space-between"><h1 style="margin:0">Bewerbungen</h1>
+      <div class="row"><button class="ghost" id="wsKnopf">Warteschlange</button><button class="primary" id="plus">+ Neue Bewerbung</button></div></div>
+    <div id="wsPanel" class="hidden"></div>
+    <div id="neuForm" class="hidden"></div>
+    <div class="row" id="filter" style="gap:6px;margin:16px 0 8px"></div>
+    <div id="l"><div class="small muted">lädt …</div></div></div>`;
+  $("#plus").onclick = () => neuFormular();
+  $("#wsKnopf").onclick = () => { WS.offen = !WS.offen; wsZeichnen(); };
+  wsLaden();
+  if (arg === "neu") neuFormular();
+  BLISTE = await api("/api/bewerbungen");
+  listeZeichnen();
+}
+
+function listeZeichnen() {
+  const f = $("#filter"), l = $("#l"); if (!l) return;
+  const zahl = k => BLISTE.filter(b => b.status === k).length;
+  f.innerHTML = [["alle", `Alle ${BLISTE.length}`], ...Object.entries(STATUS_LISTE).filter(([k]) => zahl(k)).map(([k, v]) => [k, `${v} ${zahl(k)}`])]
+    .map(([k, v]) => `<button class="small ${LFILTER === k ? "" : "ghost"}" data-f="${k}">${esc(v)}</button>`).join("");
+  f.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { LFILTER = b.dataset.f; listeZeichnen(); });
+  const zeigen = BLISTE.filter(b => LFILTER === "alle" || b.status === LFILTER);
+  l.innerHTML = zeigen.length ? zeigen.map(b => `<div class="brow" data-bid="${esc(b.id)}">
+      <span style="width:34px;flex:none">${passRing(b.passung, true, true)}</span>
+      <a class="grow" href="#b/${encodeURIComponent(b.id)}"><div class="t" style="font-weight:600">${esc(b.firma || "–")} · ${esc(b.rolle || "")}</div>
+        <div class="small muted">${esc(datumKurz(b.erstellt))} · ${esc((b.sprache || "").toUpperCase())} · v${b.version}${b.seiten ? " · " + b.seiten + " S." : ""}${b.empfehlung ? " · " + esc(EMPF[b.empfehlung]?.[0] || "") : ""}</div></a>
+      ${statusSelect(b.status)}
+      <button class="x" data-del title="Bewerbung löschen">×</button></div>`).join("")
+    : `<div class="empty">${BLISTE.length ? "Keine Bewerbungen mit diesem Status." : "Noch keine Bewerbungen – oben auf „+ Neue Bewerbung“ klicken."}</div>`;
+  l.querySelectorAll(".brow").forEach(r => {
+    const bid = r.dataset.bid, b = BLISTE.find(x => x.id === bid);
+    $("[data-st]", r).onchange = async e => {
+      await api(`/api/bewerbungen/${encodeURIComponent(bid)}/status`, {method: "PUT", body: {status: e.target.value}});
+      b.status = e.target.value; listeZeichnen();
+    };
+    $("[data-del]", r).onclick = async () => {
+      if (!confirm(`Bewerbung „${b.firma} · ${b.rolle}“ löschen?\n(Sie wird in den Ordner bewerbungen/_papierkorb verschoben.)`)) return;
+      await api(`/api/bewerbungen/${encodeURIComponent(bid)}`, {method: "DELETE"});
+      BLISTE = BLISTE.filter(x => x.id !== bid); listeZeichnen();
+    };
+  });
+}
+
+function neuFormular() {
+  const el = $("#neuForm");
+  if (!el.classList.contains("hidden") && el.innerHTML) { $("#url").focus(); return; }
+  el.classList.remove("hidden");
+  el.innerHTML = `<div class="card" style="border-color:var(--accent);margin-top:14px">
+    <label style="margin-top:0">1. Link zur Stellenanzeige einfügen</label>
+    <div class="row" style="flex-wrap:nowrap"><input type="url" id="url" placeholder="https://…" style="flex:1"><button class="primary" id="go">Erstellen</button></div>
+    <details style="margin-top:10px"><summary class="small muted" style="cursor:pointer">Anzeige lässt sich nicht laden? Text einfügen</summary>
+      <textarea id="text" data-mic style="min-height:180px;margin-top:8px" placeholder="Stellenbeschreibung hier einfügen (hat Vorrang vor dem Link)"></textarea></details>
+    <details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">Weitere Angaben: Kontakt, Hinweise, Sprache</summary>
+      <div class="grid-f">
+        <div><label>Wie kommt die Bewerbung zustande?</label>
+        <select id="lead">${Object.entries(LEADS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+        <div><label>Sprache</label>
+        <select id="sprache"><option value="auto">automatisch (wie die Anzeige)</option><option value="de">Deutsch</option><option value="en">Englisch</option></select></div>
+      </div>
+      ${stilFelder("n", null, null)}
+      <label id="leadLabel">Details zu Kontakt / Hintergrund (optional)</label>
+      <textarea id="leadDetails" data-mic style="min-height:60px" placeholder="z. B. „Lena Fischer (Teamleiterin) kenne ich vom VDI-Stammtisch.“"></textarea>
+      <label>Hinweise fürs Anschreiben (optional)</label>
+      <textarea id="hinweise" data-mic style="min-height:60px" placeholder="z. B. „Verfügbar ab 01.11., ca. 20 h/Woche“"></textarea>
+      <div class="row" style="margin-top:10px">
+        <label class="row" style="margin:0;color:var(--ink)"><input type="checkbox" id="mitAns" checked> Anschreiben &amp; E-Mail gleich mit erstellen</label>
+        <select id="art" style="width:auto"><option value="auto">Art automatisch</option><option value="anschreiben">Anschreiben</option><option value="motivationsschreiben">Motivationsschreiben</option></select>
+      </div></details>
+    <div class="small muted" style="margin-top:10px">Danach erscheint die Mappe mit Vorschau – dort direkt in die Dokumente klicken, um Änderungen anzumerken. Dauert ca. 2–4 Minuten.</div>
+    <div id="box"></div></div>`;
+  mikrofone(el);
+  $("#url").focus();
+  const vorbelegt = suVorbelegung();  // Link aus der Stellensuche übernehmen
+  if (vorbelegt) $("#url").value = vorbelegt;
+  $("#lead").onchange = e => {
+    const v = e.target.value;
+    $("#leadLabel").textContent = v === "andere" ? "Wie kommt die Bewerbung zustande? (bitte kurz beschreiben)" : ["empfehlung", "kontakt_portal", "recruiter", "event"].includes(v) ? "Wer ist der Kontakt und woher kennt ihr euch?" : "Details zu Kontakt / Hintergrund (optional)";
+  };
+  $("#mitAns").onchange = e => { $("#art").disabled = !e.target.checked; };
+  $("#url").onkeydown = e => { if (e.key === "Enter") $("#go").click(); };
+  $("#go").onclick = async () => {
+    if (MIC_AKTIV) await MIC_AKTIV();
+    const btn = $("#go"); btn.disabled = true;
+    try {
+      const {job} = await api("/api/bewerbungen", {method: "POST", body: {url: $("#url").value, text: $("#text").value, sprache: $("#sprache").value,
+        lead_art: $("#lead").value, lead_details: $("#leadDetails").value, hinweise: $("#hinweise").value,
+        anschreiben: $("#mitAns").checked, art: $("#art").value, typ: $("#nTyp").value, anrede: $("#nAnrede").value}});
+      const bid = await warte(job, $("#box"));
+      location.hash = "b/" + encodeURIComponent(bid);
+    } catch (e) { $("#box").insertAdjacentHTML("beforeend", `<div class="err">${esc(e.message)}</div>`); btn.disabled = false; }
+  };
+}
+
+// ------------------------------------------------------------------ Bewerbung (Vorschau mit Anmerkungen)
+let D = null, DOK = "cv", RTAB = "aenderungen", LETZTE_BID = null, ALLG = {}, VERSION = null;
+const DOKS = [["cv", "Lebenslauf"], ["anschreiben", "Anschreiben"], ["email", "E-Mail"]];
+const offeneAnm = (dok = null) => (D.anmerkungen || []).filter(a => !a.erledigt && (!dok || a.dok === dok));
+
+async function viewBewerbung(bid, version) {
+  if (bid !== LETZTE_BID) { DOK = "cv"; RTAB = "aenderungen"; ALLG = {}; LETZTE_BID = bid; }
+  VERSION = version || null;
+  const enc = encodeURIComponent(bid);
+  try { D = await api(`/api/bewerbungen/${enc}` + (VERSION ? `?version=${VERSION}` : "")); }
+  catch (e) { app.innerHTML = `<div class="panel"><div class="err">${esc(e.message)}</div><p><a href="#liste">← Bewerbungen</a></p></div>`; return; }
+  if (D.status_liste) STATUS_LISTE = D.status_liste;
+  const m = D.meta, p = m.passung;
+  app.innerHTML = `
+    <div class="topbar" style="align-items:center">
+      <a href="#liste" class="small muted" style="text-decoration:none">← Bewerbungen</a>
+      ${p ? `<button class="ghost row" id="passKurz" style="gap:8px;padding:4px 10px" title="Passung ansehen">${passRing(p.score, true, true)}<span class="small">${esc(EMPF[p.empfehlung]?.[0] || "")}</span></button>` : ""}
+      <div class="grow"><h1 style="margin:0">${esc(m.firma)} · ${esc(m.rolle)}</h1>
+        <div class="muted small">${esc((m.sprache || "").toUpperCase())} · ${esc(LEADS[m.lead?.art] || "Stellenanzeige")}${(() => { const t = (m.stil?.typ && m.stil.typ !== "auto") ? m.stil.typ : D.stelle?.unternehmenstyp; return t ? " · " + esc(TYPEN[t] || t) : ""; })()}${m.quelle ? ` · <a href="${esc(m.quelle)}" target="_blank" rel="noopener">Anzeige</a>` : ""} · erstellt ${esc(datumKurz(m.erstellt))}</div></div>
+      ${statusSelect(m.status || "entwurf", "stsel")}
+      ${m.formular ? `<a class="small" href="${esc(m.formular)}" target="_blank" rel="noopener" title="Allgemeine Bewerbung im Bewerbungssystem der Firma">Formular öffnen</a>` : ""}
+      ${m.mail?.datei ? `<button class="ghost" id="mailAuf" title="${esc(m.mail.an?.email ? `An ${m.mail.an.name || ""} <${m.mail.an.email}>${m.mail.an.quelle && m.mail.an.quelle !== "oeffentlich" ? " (Adresse vermutet)" : ""}` : "Ohne Empfänger")}, erstellt ${esc(datumKurz(m.mail.erstellt))}">Mail-Entwurf öffnen</button>` : ""}
+      <button class="primary" id="export">Bewerbungsmappe exportieren</button>
+      <div style="position:relative"><button class="ghost" id="mehr" title="Weitere Aktionen">⋯</button>
+        <div class="menu hidden" id="menu">
+          <button data-m="ordner">Ordner öffnen</button>
+          <button data-m="mail">${m.mail?.datei ? "Mail-Entwurf neu erstellen" : "Mail-Entwurf erstellen"}</button>
+          <button data-m="neu">Word/PDF neu erzeugen (ohne KI)</button>
+          <button data-m="komplett">Komplett neu erstellen (nach aktuellen Regeln)</button>
+          <button data-m="del" style="color:var(--bad)">Bewerbung löschen</button></div></div>
+    </div>
+    <div class="bwlayout">
+      <section>
+        <div class="row" style="margin-bottom:12px;align-items:flex-end">
+          <div class="tabs" style="margin:0;flex:1">${DOKS.map(([k, l]) => `<button data-dok="${k}" class="${DOK === k ? "on" : ""}">${l}<span class="small muted" data-cnt="${k}"></span></button>`).join("")}</div>
+          <span class="row" id="dokAktionen" style="gap:6px"></span>
+        </div>
+        <div id="vorschau"></div>
+      </section>
+      <aside class="panel rside">
+        <div class="tabs">${[["aenderungen", "Änderungen"], ["passung", "Passung"], ["kontakt", "Kontakt & Hinweise"], ["verlauf", "Verlauf"], ["suche", "Stellensuche"]]
+          .map(([k, l]) => `<button data-rtab="${k}">${l}</button>`).join("")}</div>
+        <div id="rtab"></div>
+      </aside>
+    </div>`;
+  $("#stsel").onchange = async e => {
+    await api(`/api/bewerbungen/${enc}/status`, {method: "PUT", body: {status: e.target.value}});
+    e.target.className = "stsel st-" + e.target.value; D.meta.status = e.target.value;
+    D.meta.status_verlauf = [...(D.meta.status_verlauf || []), {status: e.target.value, zeit: new Date().toISOString().slice(0, 19)}];
+    if (RTAB === "verlauf") rtabZeigen(bid);
+  };
+  $("#export").onclick = () => exportDialog(bid);
+  if ($("#mailAuf")) $("#mailAuf").onclick = () => api(`/api/bewerbungen/${enc}/mail/oeffnen`, {method: "POST"}).catch(e => alert(e.message));
+  if ($("#passKurz")) $("#passKurz").onclick = () => { RTAB = "passung"; rtabZeigen(bid); };
+  $("#mehr").onclick = e => { e.stopPropagation(); $("#menu").classList.toggle("hidden"); };
+  document.addEventListener("click", () => $("#menu")?.classList.add("hidden"), {once: true});
+  $("#menu").querySelectorAll("[data-m]").forEach(b => b.onclick = async () => {
+    const was = b.dataset.m;
+    if (was === "ordner") api(`/api/bewerbungen/${enc}/oeffnen`, {method: "POST"});
+    if (was === "mail") {
+      const box = document.createElement("div"); box.style.marginBottom = "12px";
+      document.querySelector(".bwlayout").before(box);
+      try {
+        const {job} = await api(`/api/bewerbungen/${enc}/mail`, {method: "POST"}); await warte(job, box);
+        await api(`/api/bewerbungen/${enc}/mail/oeffnen`, {method: "POST"}); viewBewerbung(bid);
+      } catch (e) { alertBox(box, e.message); }
+    }
+    if (was === "neu") { b.disabled = true; await api(`/api/bewerbungen/${enc}/neu-rendern`, {method: "POST"}); viewBewerbung(bid); }
+    if (was === "komplett" && confirm(`Lebenslauf${D.anschreiben ? " und Anschreiben" : ""} komplett neu nach den aktuellen Regeln erstellen? Bisherige Anmerkungen fließen nicht ein, die alten Versionen bleiben erhalten.`)) {
+      const box = document.createElement("div"); box.style.marginBottom = "12px";
+      document.querySelector(".bwlayout").before(box);
+      try { const {job} = await api(`/api/bewerbungen/${enc}/neu-erstellen`, {method: "POST"}); await warte(job, box); viewBewerbung(bid); }
+      catch (e) { alertBox(box, e.message); }
+    }
+    if (was === "del" && confirm("Diese Bewerbung löschen?\n(Sie wird in den Ordner bewerbungen/_papierkorb verschoben.)")) {
+      await api(`/api/bewerbungen/${enc}`, {method: "DELETE"}); location.hash = "liste";
+    }
+  });
+  document.querySelectorAll("[data-dok]").forEach(b => b.onclick = () => { DOK = b.dataset.dok; document.querySelectorAll("[data-dok]").forEach(x => x.classList.toggle("on", x === b)); vorschauZeigen(bid); });
+  document.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { RTAB = b.dataset.rtab; rtabZeigen(bid); });
+  zaehlerAktualisieren();
+  vorschauZeigen(bid);
+  rtabZeigen(bid);
+}
+
+function zaehlerAktualisieren() {
+  DOKS.forEach(([k]) => { const n = offeneAnm(k).length, el = document.querySelector(`[data-cnt="${k}"]`); if (el) el.textContent = n ? ` · ${n}` : ""; });
+  const t = document.querySelector('[data-rtab="aenderungen"]');
+  if (t) { const n = offeneAnm().length; t.textContent = "Änderungen" + (n ? ` (${n})` : ""); }
+}
+
+// ---- Vorschau
+async function vorschauZeigen(bid) {
+  const el = $("#vorschau"), enc = encodeURIComponent(bid), m = D.meta, akt = D.version === m.version;
+  const av = m.anschreiben_version;
+  const ak = $("#dokAktionen");
+  if (DOK === "cv") {
+    const basis = m.basis || {};
+    ak.innerHTML = `<select id="ver" style="width:auto;padding:6px 8px">${D.versionen.map(x => `<option value="${x}" ${x === D.version ? "selected" : ""}>Version ${x}${basis[x] ? ` (aus ${basis[x]})` : ""}${x === m.version ? " (aktuell)" : ""}</option>`).join("")}</select>
+      ${akt ? "" : `<button class="small" id="verWahl" title="Änderungen, Anschreiben und Bewerbungsmappe nutzen dann diese Version. Die nächste Änderung wird als Version ${Math.max(...D.versionen) + 1} gespeichert, nichts geht verloren.">Mit Version ${D.version} weiterarbeiten</button>`}
+      <a href="/dateien/${enc}/v${D.version}.docx"><button class="small ghost">Word ↓</button></a>
+      ${D.pdf ? `<a href="/dateien/${enc}/v${D.version}.pdf" target="_blank"><button class="small ghost">PDF ↗</button></a>` : ""}`;
+    $("#ver").onchange = e => viewBewerbung(bid, +e.target.value);
+    const wahl = $("#verWahl");
+    if (wahl) wahl.onclick = async () => {
+      wahl.disabled = true;
+      try { await api(`/api/bewerbungen/${enc}/version`, {method: "PUT", body: {version: D.version}}); viewBewerbung(bid); }
+      catch (e) { wahl.disabled = false; alert("Version konnte nicht gewählt werden: " + e.message); }
+    };
+  } else if (DOK === "anschreiben" && D.anschreiben) {
+    ak.innerHTML = `<span class="small muted">Version ${av}</span><a href="/dateien/${enc}/anschreiben_v${av}.docx"><button class="small ghost">Word ↓</button></a>
+      ${D.anschreiben_pdf ? `<a href="/dateien/${enc}/anschreiben_v${av}.pdf" target="_blank"><button class="small ghost">PDF ↗</button></a>` : ""}`;
+  } else ak.innerHTML = "";
+  if ((DOK === "cv" && akt) || (DOK === "anschreiben" && D.anschreiben)) fotoWahl(ak, bid);
+
+  if (DOK === "email") return emailVorschau(el, bid);
+  if (DOK === "anschreiben" && !D.anschreiben) return keinAnschreiben(el, bid);
+  el.innerHTML = '<div class="panel empty">Vorschau lädt …</div>';
+  let v;
+  try { v = await api(`/api/bewerbungen/${enc}/vorschau?dok=${DOK}` + (DOK === "cv" ? `&version=${D.version}` : "")); }
+  catch (e) { v = {seiten: [], fehler: e.message}; }
+  if (!el.isConnected) return;
+  const nurLesen = DOK === "cv" && !akt;
+  const hinweis = nurLesen ? `<div class="warnbox">Ältere Version – Anmerkungen gehen immer auf die aktuelle Version. <a href="#" id="zurAkt">Zur aktuellen Version</a></div>` : "";
+  if (v.seiten?.length) {
+    const zuLang = DOK === "cv" && v.seiten.length > 1 ? `<div class="warnbox">Der Lebenslauf hat ${v.seiten.length} Seiten. Mit „Änderungen umsetzen“ (z. B. allgemein: „auf eine Seite kürzen“) oder ↻ wird erneut eingepasst.</div>` : "";
+    el.innerHTML = hinweis + zuLang + v.seiten.map((s, i) => `<div class="seite flaeche" data-s="${i}" style="aspect-ratio:${s.breite}/${s.hoehe}">
+      <img src="/vorschau/${enc}/${encodeURIComponent(s.bild)}" alt="Seite ${i + 1}" draggable="false"><div class="hl"></div></div>`).join("") +
+      (nurLesen ? "" : `<div class="small muted" style="text-align:center">Klicke auf eine Stelle im Dokument, um eine Änderung anzumerken.</div>`);
+    el.querySelectorAll(".seite").forEach(f => seiteAktivieren(f, v.seiten[+f.dataset.s], bid, nurLesen));
+  } else {
+    const keinPdf = !v.pdf;
+    el.innerHTML = hinweis + (keinPdf ? `<div class="warnbox" id="pdfInfo"><b>Keine PDF-Vorschau.</b> <span id="pdfFehler">${esc(v.fehler || (v.motor ? "Das PDF wurde noch nicht erzeugt." : "Weder Word noch LibreOffice gefunden."))}</span>
+        <div class="row" style="margin-top:8px"><button class="small" id="pdfRetry">PDF erneut versuchen</button>
+        <span class="small muted">Unten siehst du eine vereinfachte Ansicht – Anmerkungen funktionieren auch dort.</span></div></div>`
+      : `<div class="warnbox">Bildvorschau nicht verfügbar (PyMuPDF fehlt – wird beim nächsten Start installiert). <a href="/dateien/${enc}/${encodeURIComponent(v.pdf)}" target="_blank">PDF öffnen</a> · Anmerkungen in der vereinfachten Ansicht:</div>`)
+      + `<div class="papier flaeche" data-s="0">${DOK === "cv" ? papierCv() : papierAnschreiben()}</div>`;
+    papierAktivieren($(".papier", el), bid, nurLesen);
+    const rb = $("#pdfRetry");
+    if (rb) rb.onclick = async () => {
+      rb.disabled = true; rb.textContent = "Word wird gesteuert …";
+      try {
+        const r = await api(`/api/bewerbungen/${enc}/pdf`, {method: "POST"});
+        if (r.ok) return viewBewerbung(bid);
+        $("#pdfFehler").textContent = r.fehler || "Fehlgeschlagen.";
+      } catch (e) { alert(e.message); }
+      rb.disabled = false; rb.textContent = "PDF erneut versuchen";
+    };
+  }
+  const za = $("#zurAkt"); if (za) za.onclick = e => { e.preventDefault(); viewBewerbung(bid); };
+}
+
+function papierCv() {
+  const cv = D.cv || {};
+  const z = (ziel, bezug, inhalt, cls = "") => `<div class="pz ${cls}" data-ziel="${esc(ziel)}" data-bezug="${esc(bezug)}">${inhalt}</div>`;
+  let h = z("kopf", "Headline: " + (cv.headline || ""), `<div style="font:700 16px var(--mono);letter-spacing:.05em">${esc((cv.headline || "").toUpperCase())}</div>`);
+  for (const s of D.anzeige) {
+    h += `<div class="psec">${esc(s.ueberschrift)}</div>`;
+    if (s.typ === "kenntnisse") { h += z("kenntnisse", "Kenntnisse", s.kenntnisse.map(k => `<div><b>${esc(k.label)}:</b> ${esc(k.wert)}</div>`).join("")); continue; }
+    for (const e of s.eintraege) {
+      h += z("e:" + e.station, e.titel, `<div class="pent"><b>${esc(e.titel)}</b><span class="small muted">${esc(e.datum)}</span></div>${e.untertitel ? `<div class="small muted">${esc(e.untertitel)}</div>` : ""}`);
+      e.punkte.forEach((p, i) => { h += z(`p:${e.station}:${i}`, p.text, `<span style="color:var(--accent)">•</span> ${esc(p.text)}`, "ppt"); });
+    }
+  }
+  return h;
+}
+
+function papierAnschreiben() {
+  const a = D.anschreiben;
+  return `<div class="pz" data-ziel="betreff" data-bezug="${esc(a.betreff)}"><b>${esc(a.betreff)}</b></div>
+    <div class="pz" data-ziel="anrede" data-bezug="${esc(a.anrede)}" style="margin-top:12px">${esc(a.anrede)}</div>
+    ${(a.absaetze || []).map((ab, i) => `<div class="pz" data-ziel="a:${i}" data-bezug="${esc(ab.text)}" style="margin-top:10px">${esc(ab.text)}</div>`).join("")}`;
+}
+
+function emailVorschau(el, bid) {
+  const a = D.anschreiben;
+  if (!a) return keinAnschreiben(el, bid);
+  const e = a.email || {};
+  el.innerHTML = `<div class="papier flaeche" data-s="0">
+    <div class="small muted">An</div><div>${esc(e.an || "—")}</div>
+    <div class="row" style="margin-top:12px;justify-content:space-between"><span class="small muted">Betreff</span><button class="small ghost" data-copy="betreff">kopieren</button></div>
+    <div class="pz" data-ziel="email" data-bezug="Betreff: ${esc(e.betreff)}"><b>${esc(e.betreff)}</b></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between"><span class="small muted">Text</span><button class="small ghost" data-copy="text">kopieren</button></div>
+    <div class="pz" data-ziel="email" data-bezug="${esc((e.text || "").slice(0, 300))}" style="white-space:pre-wrap">${esc(e.text)}</div></div>
+    <div class="small muted" style="text-align:center;margin-top:8px">Klicke auf eine Stelle, um eine Änderung anzumerken.</div>`;
+  el.querySelectorAll("[data-copy]").forEach(b => b.onclick = async ev => { ev.stopPropagation(); await navigator.clipboard.writeText(e[b.dataset.copy] || ""); b.textContent = "✓ kopiert"; });
+  papierAktivieren($(".papier", el), bid, false);
+}
+
+function keinAnschreiben(el, bid) {
+  el.innerHTML = `<div class="panel"><h2>Noch kein Anschreiben</h2>
+    <p class="small muted">Claude schreibt Anschreiben (oder Motivationsschreiben) und E-Mail-Text passend zu Stelle, Lebenslauf, deinen Dokumenten und dem Kontakt.</p>
+    ${leadFormular(D.meta)}<div class="row" style="margin-top:14px"><button class="primary" id="ansGo">Anschreiben &amp; E-Mail erstellen</button></div><div id="ansBox"></div></div>`;
+  mikrofone(el);
+  $("#ansGo").onclick = async () => { $("#ansGo").disabled = true; try { await anschreibenNeu(bid, $("#ansBox")); } catch (e) { alertBox($("#ansBox"), e.message); $("#ansGo").disabled = false; } };
+}
+
+// Bild-Seite: Zeile unter dem Mauszeiger hervorheben, Klick → Anmerkung
+const AUFZ = /^[•●▪◦‣∙·–\-]$/;
+function absatzZu(zeilen, idx) {
+  // Stichpunkt über mehrere Zeilen zusammensetzen (Aufzählungszeichen inline oder als eigene Textzeile)
+  const glyphY = zeilen.filter(z => AUFZ.test(z.text)).map(z => z.y0);
+  const istStart = z => /^[•●▪◦‣]/.test(z.text) || glyphY.some(y => Math.abs(y - z.y0) < 0.004);
+  const folgt = (a, b) => b.y0 > a.y0 + 0.002 && b.y0 - a.y1 < (a.y1 - a.y0) * 0.9;
+  let i = idx;
+  while (!istStart(zeilen[i]) && i > 0 && folgt(zeilen[i - 1], zeilen[i]) && zeilen[i].x0 >= zeilen[i - 1].x0 - 0.006) i--;
+  if (!istStart(zeilen[i])) return zeilen[idx].text;
+  const teile = [zeilen[i].text];
+  for (let j = i + 1; j < zeilen.length && folgt(zeilen[j - 1], zeilen[j]) && !istStart(zeilen[j]) && zeilen[j].x0 >= zeilen[i].x0 - 0.006; j++) teile.push(zeilen[j].text);
+  return teile.join(" ").replace(/^[•●▪◦‣]\s*/, "");
+}
+
+function seiteAktivieren(f, seite, bid, nurLesen) {
+  const zeilen = seite.zeilen, hl = $(".hl", f);
+  const finde = (x, y) => {
+    let best = -1, d = 1;
+    zeilen.forEach((z, i) => {
+      if (x < z.x0 - 0.03 || x > z.x1 + 0.03 || AUFZ.test(z.text)) return;
+      const dy = y < z.y0 ? z.y0 - y : y > z.y1 ? y - z.y1 : 0;
+      if (dy < d && dy < 0.006) { d = dy; best = i; }
+    });
+    return best;
+  };
+  const pos = e => { const r = f.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  pinsZeichnen(f, bid, nurLesen);
+  if (nurLesen) { f.style.cursor = "default"; return; }
+  f.onmousemove = e => {
+    if (e.target.closest(".pop,.pin")) return;
+    const [x, y] = pos(e), i = finde(x, y);
+    if (i < 0) { hl.style.display = "none"; return; }
+    const z = zeilen[i];
+    Object.assign(hl.style, {display: "block", left: (z.x0 * 100 - 0.5) + "%", top: (z.y0 * 100 - 0.2) + "%", width: ((z.x1 - z.x0) * 100 + 1) + "%", height: ((z.y1 - z.y0) * 100 + 0.4) + "%"});
+  };
+  f.onmouseleave = () => { hl.style.display = "none"; };
+  f.onclick = e => {
+    if (e.target.closest(".pop,.pin")) return;
+    const [x, y] = pos(e), i = finde(x, y);
+    popover(f, bid, {dok: DOK, seite: +f.dataset.s, x, y, bezug: i >= 0 ? absatzZu(zeilen, i) : "", ziel: "", text: ""});
+  };
+}
+
+function papierAktivieren(f, bid, nurLesen) {
+  pinsZeichnen(f, bid, nurLesen);
+  if (nurLesen) return;
+  f.onclick = e => {
+    if (e.target.closest(".pop,.pin,button,a")) return;
+    const pz = e.target.closest(".pz");
+    const r = f.getBoundingClientRect();
+    popover(f, bid, {dok: DOK, seite: 0, x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height,
+      bezug: pz ? pz.dataset.bezug : "", ziel: pz ? pz.dataset.ziel : "", text: ""});
+  };
+}
+
+function pinsZeichnen(f, bid, nurLesen) {
+  f.querySelectorAll(".pin").forEach(p => p.remove());
+  const liste = offeneAnm(DOK);
+  liste.forEach((a, n) => {
+    if (a.seite !== +f.dataset.s) return;
+    const b = document.createElement("button");
+    b.className = "pin"; b.textContent = n + 1; b.title = a.text;
+    b.style.left = (a.x * 100) + "%"; b.style.top = (a.y * 100) + "%";
+    b.onclick = e => { e.stopPropagation(); if (!nurLesen) popover(f, bid, a); };
+    f.appendChild(b);
+  });
+}
+
+async function anmerkungenSpeichern(bid, liste) {
+  D.anmerkungen = await api(`/api/bewerbungen/${encodeURIComponent(bid)}/anmerkungen`, {method: "PUT", body: {anmerkungen: liste}});
+  document.querySelectorAll(".flaeche").forEach(f => pinsZeichnen(f, bid, false));
+  zaehlerAktualisieren();
+  if (RTAB === "aenderungen") rtabZeigen(bid);
+}
+
+function popover(f, bid, a) {
+  document.querySelectorAll(".pop").forEach(p => p.remove());
+  const neu = !a.id;
+  const pop = document.createElement("div"); pop.className = "pop";
+  pop.innerHTML = `${a.bezug ? `<div class="q">„${esc(a.bezug.length > 160 ? a.bezug.slice(0, 160) + " …" : a.bezug)}“</div>` : `<div class="q">Allgemeine Anmerkung zu dieser Stelle</div>`}
+    <textarea data-mic placeholder="Was soll sich hier ändern? (⌘+Enter speichert)">${esc(a.text || "")}</textarea>
+    <div class="row" style="margin-top:6px;gap:6px"><button class="small primary" data-p="ok">Merken</button><button class="small ghost" data-p="ab">Abbrechen</button>
+      <span style="flex:1"></span>${neu ? "" : '<button class="small ghost" data-p="del" style="color:var(--bad)">Löschen</button>'}</div>`;
+  f.appendChild(pop);
+  const links = Math.min(Math.max(a.x, 0.02), 0.98), oben = a.y;
+  pop.style.left = `calc(${links * 100}% - ${links > 0.6 ? 300 : 20}px)`;
+  pop.style.top = `calc(${oben * 100}% + 14px)`;
+  pop.onclick = e => e.stopPropagation();
+  mikrofone(pop);
+  const ta = $("textarea", pop); ta.focus();
+  const zu = async () => { if (MIC_AKTIV) await MIC_AKTIV(); pop.remove(); };
+  const ok = async () => {
+    if (MIC_AKTIV) await MIC_AKTIV();
+    const text = ta.value.trim(); if (!text) return zu();
+    const liste = (D.anmerkungen || []).filter(x => x.id !== a.id);
+    const eintrag = {...a, id: a.id || "a" + Date.now().toString(36), text, version: DOK === "cv" ? D.meta.version : D.meta.anschreiben_version};
+    const idx = (D.anmerkungen || []).findIndex(x => x.id === a.id);
+    idx >= 0 ? liste.splice(idx, 0, eintrag) : liste.push(eintrag);
+    pop.remove();
+    await anmerkungenSpeichern(bid, liste);
+  };
+  $('[data-p="ok"]', pop).onclick = ok;
+  $('[data-p="ab"]', pop).onclick = zu;
+  const del = $('[data-p="del"]', pop);
+  if (del) del.onclick = async () => { pop.remove(); await anmerkungenSpeichern(bid, D.anmerkungen.filter(x => x.id !== a.id)); };
+  ta.onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); ok(); } if (e.key === "Escape") zu(); };
+  pop.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+
+// ---- rechte Spalte
+function rtabZeigen(bid) {
+  document.querySelectorAll("[data-rtab]").forEach(b => b.classList.toggle("on", b.dataset.rtab === RTAB));
+  zaehlerAktualisieren();
+  const el = $("#rtab"); if (!el) return;
+  if (RTAB === "passung") return passungRendern(el);
+  if (RTAB === "kontakt") return kontaktRendern(el, bid);
+  if (RTAB === "verlauf") return verlaufRendern(el);
+  if (RTAB === "suche") return suBewerbungTab(el, bid);
+  aenderungenRendern(el, bid);
+}
+
+function fotoWahl(ak, bid) {
+  const m = D.meta, std = D.foto_standard ? "an" : "aus";
+  const wert = m.foto === true ? "an" : m.foto === false ? "aus" : "std";
+  ak.insertAdjacentHTML("afterbegin", `<select id="fotoSel" class="small" style="width:auto;padding:6px 8px" title="Bewerbungsfoto in Lebenslauf und Anschreiben">
+    <option value="std" ${wert === "std" ? "selected" : ""}>Foto: Standard (${std})</option>
+    <option value="an" ${wert === "an" ? "selected" : ""}>Foto: an</option><option value="aus" ${wert === "aus" ? "selected" : ""}>Foto: aus</option></select>`);
+  const sp = m.sprache === "en" ? "en" : "de";
+  ak.insertAdjacentHTML("afterbegin", `<select id="spracheSel" class="small" style="width:auto;padding:6px 8px" title="Lebenslauf und Anschreiben in die andere Sprache übertragen (neue Version, ein KI-Aufruf je Dokument)">
+    <option value="de" ${sp === "de" ? "selected" : ""}>Sprache: Deutsch</option><option value="en" ${sp === "en" ? "selected" : ""}>Sprache: Englisch</option></select>`);
+  $("#spracheSel").onchange = async e => {
+    const sel = e.target;
+    if (!confirm(`Lebenslauf${D.anschreiben ? " und Anschreiben" : ""} auf ${sel.value === "de" ? "Deutsch" : "Englisch"} übertragen? Es entsteht je eine neue Version.`)) { sel.value = sp; return; }
+    sel.disabled = true;
+    const box = document.createElement("div"); box.className = "small"; ak.after(box);
+    try {
+      const {job} = await api(`/api/bewerbungen/${encodeURIComponent(bid)}/sprache`, {method: "PUT", body: {sprache: sel.value}});
+      await warte(job, box);
+      viewBewerbung(bid);
+    } catch (err) { alertBox(box, err.message); sel.disabled = false; sel.value = sp; }
+  };
+  $("#fotoSel").onchange = async e => {
+    const v = e.target.value, sel = e.target;
+    sel.disabled = true;
+    const box = document.createElement("div"); box.className = "small"; ak.after(box);
+    try {
+      const {job} = await api(`/api/bewerbungen/${encodeURIComponent(bid)}/foto`, {method: "PUT", body: {foto: v === "std" ? null : v === "an"}});
+      await warte(job, box);
+      viewBewerbung(bid);
+    } catch (err) { alertBox(box, err.message); sel.disabled = false; }
+  };
+}
+
+function umgesetztRendern(f) {
+  const doc = f.dokument === "anschreiben" ? "Anschreiben/E-Mail" : "Lebenslauf";
+  return `<div class="card" style="margin:0 0 12px;border-color:var(--accent)">
+    <div class="small muted">${doc} · Version ${esc(String(f.version))} · zuletzt umgesetzt</div>
+    <div style="margin-top:4px">${esc(f.aenderungen || "")}</div>
+    ${(f.hinweise || []).map(h => `<div class="warnbox small" style="margin-top:8px">${esc(h)}</div>`).join("")}
+    ${(f.gemerkt || []).length ? `<div class="small muted" style="margin-top:8px">Für künftige Bewerbungen gemerkt (änderbar unter Einstellungen → Regeln):</div>${f.gemerkt.map(r => `<div class="small">→ ${esc(r)}</div>`).join("")}` : ""}</div>`;
+}
+
+function gestrichenRendern(m) {
+  const g = (m.gestrichen || []).filter(x => x.text || x.titel);
+  if (!g.length) return "";
+  return `<details class="card" style="margin:0 0 12px;padding:10px 12px"><summary style="cursor:pointer"><b>Gestrichen beim Einpassen</b>
+      <span class="small muted">(${g.length}) – von Claude vorgeschlagen, aber nicht im fertigen Lebenslauf</span></summary>
+    <p class="small muted" style="margin:8px 0">Mit „Wieder rein“ landet der Punkt als Änderungswunsch unten im Feld. Dafür fliegt beim Umsetzen ggf. etwas anderes raus.</p>
+    ${g.map((x, i) => `<div class="annitem" style="cursor:default"><div style="flex:1"><div class="small muted">${esc(x.titel)} · Priorität ${esc(String(x.prio))}</div>
+      <div>${x.text ? esc(x.text) : "<i>ganzer Eintrag</i>"}</div><div class="small muted">Grund: ${esc(x.grund || "")}</div></div>
+      <button class="small ghost" data-rein="${i}">Wieder rein</button></div>`).join("")}</details>`;
+}
+
+function aenderungenRendern(el, bid) {
+  const m = D.meta, enc = encodeURIComponent(bid);
+  // zuletzt umgesetzte Änderungen je Dokument (nur Info, nichts mehr zu bestätigen)
+  const letzteFb = ["cv", "anschreiben"].map(d => D.feedback.filter(f => (f.dokument || "cv") === d &&
+    f.version === (d === "cv" ? m.version : m.anschreiben_version)).slice(-1)[0]).filter(Boolean);
+  const gruppen = DOKS.map(([k, l]) => [k, l, offeneAnm(k)]).filter(g => g[2].length);
+  el.innerHTML = `${letzteFb.map(umgesetztRendern).join("")}${gestrichenRendern(m)}
+    <p class="small muted" style="margin-top:0">Klicke links direkt in die Vorschau, um einzelne Stellen anzumerken – oder beschreibe unten allgemeine Änderungen. Dann alles auf einmal umsetzen lassen.</p>
+    ${gruppen.map(([k, l, liste]) => `<div class="small muted" style="margin-top:12px">${l}</div>${liste.map((a, n) => `<div class="annitem" data-aid="${esc(a.id)}">
+        <span class="pinn">${n + 1}</span><div style="flex:1">${a.bezug ? `<div class="small muted">„${esc(a.bezug.length > 110 ? a.bezug.slice(0, 110) + " …" : a.bezug)}“</div>` : ""}<div>${esc(a.text)}</div></div>
+        <button class="x" data-weg title="Anmerkung löschen">×</button></div>`).join("")}`).join("")}
+    <label>Allgemeine Änderungen am Lebenslauf</label>
+    <textarea data-mic data-allg="cv" style="min-height:70px" placeholder="z. B. „Robotik-Bezug stärker herausarbeiten“ · „Tutor-Eintrag weglassen“">${esc(ALLG.cv || "")}</textarea>
+    ${D.anschreiben ? `<label>… am Anschreiben</label><textarea data-mic data-allg="anschreiben" style="min-height:60px" placeholder="z. B. „Motivation für die Firma konkreter“">${esc(ALLG.anschreiben || "")}</textarea>
+    <label>… an der E-Mail</label><textarea data-mic data-allg="email" style="min-height:50px" placeholder="z. B. „kürzer, lockerer“">${esc(ALLG.email || "")}</textarea>` : ""}
+    <div class="row" style="margin-top:12px"><button class="primary" id="umsetzen">Änderungen umsetzen</button><span class="small muted" id="umCnt"></span></div>
+    <div id="umBox"></div>`;
+  mikrofone(el);
+  const zaehlen = () => {
+    const n = offeneAnm().length + Object.values(ALLG).filter(t => t && t.trim()).length;
+    $("#umCnt").textContent = n ? `${n} Änderungswunsch${n > 1 ? "e" : ""}` : "";
+  };
+  el.querySelectorAll("[data-allg]").forEach(t => t.oninput = () => { ALLG[t.dataset.allg] = t.value; zaehlen(); });
+  zaehlen();
+  const g = (m.gestrichen || []).filter(x => x.text || x.titel);
+  el.querySelectorAll("[data-rein]").forEach(b => b.onclick = () => {
+    const x = g[+b.dataset.rein];
+    const satz = x.text ? `Bitte wieder aufnehmen (${x.titel}): „${x.text}“` : `Bitte den Eintrag „${x.titel}“ wieder aufnehmen.`;
+    const t = el.querySelector('[data-allg="cv"]');
+    t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + satz;
+    ALLG.cv = t.value; zaehlen(); b.disabled = true; b.textContent = "Vorgemerkt";
+  });
+  el.querySelectorAll(".annitem[data-aid]").forEach(it => {
+    const a = D.anmerkungen.find(x => x.id === it.dataset.aid);
+    $("[data-weg]", it).onclick = () => anmerkungenSpeichern(bid, D.anmerkungen.filter(x => x.id !== a.id));
+    it.onclick = e => {
+      if (e.target.closest("[data-weg]")) return;
+      if (DOK !== a.dok) { DOK = a.dok; document.querySelectorAll("[data-dok]").forEach(x => x.classList.toggle("on", x.dataset.dok === DOK)); vorschauZeigen(bid); return; }
+      const f = document.querySelector(`.flaeche[data-s="${a.seite}"]`);
+      if (f) popover(f, bid, a);
+    };
+  });
+  $("#umsetzen").onclick = async () => {
+    if (MIC_AKTIV) await MIC_AKTIV();
+    if (!offeneAnm().length && !Object.values(ALLG).some(t => t && t.trim())) return alertBox($("#umBox"), "Noch keine Änderung angemerkt.");
+    $("#umsetzen").disabled = true;
+    try {
+      const {job} = await api(`/api/bewerbungen/${enc}/aenderungen`, {method: "POST", body: {cv: ALLG.cv || "", anschreiben: ALLG.anschreiben || "", email: ALLG.email || ""}});
+      await warte(job, $("#umBox"));
+      ALLG = {}; RTAB = "aenderungen";
+      await viewBewerbung(bid);
+    } catch (e) { $("#umBox").insertAdjacentHTML("beforeend", `<div class="err">${esc(e.message)}</div>`); $("#umsetzen").disabled = false; }
+  };
+}
+
+function leadFormular(m) {
+  return `<div class="grid-f"><div><label>Wie kommt die Bewerbung zustande?</label>
+      <select id="lLead">${Object.entries(LEADS).map(([k, v]) => `<option value="${k}" ${k === (m.lead?.art || "portal") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    <div><label>Art</label><select id="lArt"><option value="auto">automatisch</option><option value="anschreiben">Anschreiben</option><option value="motivationsschreiben">Motivationsschreiben</option></select></div></div>
+    ${stilFelder("l", m.stil, D.stelle)}
+    <label>Details zu Kontakt / Hintergrund</label><textarea id="lDetails" data-mic style="min-height:70px">${esc(m.lead?.details || "")}</textarea>
+    <label>Hinweise fürs Anschreiben</label><textarea id="lHinweise" data-mic style="min-height:70px" placeholder="z. B. Verfügbarkeit, Motivation, was unbedingt rein soll">${esc(m.hinweise || "")}</textarea>
+    <label>Verfügbarkeit für diese Bewerbung</label><input id="lVerf" value="${esc(m.verfuegbarkeit || "")}" placeholder="z. B. ab Februar 2027 für 6 Monate (leer: aus dem Suchprofil)">`;
+}
+async function leadSpeichern(bid) {
+  await api(`/api/bewerbungen/${encodeURIComponent(bid)}/lead`, {method: "PUT", body: {art: $("#lLead").value, details: $("#lDetails").value, hinweise: $("#lHinweise").value,
+    typ: $("#lTyp").value, anrede: $("#lAnrede").value, verfuegbarkeit: $("#lVerf") ? $("#lVerf").value : null}});
+}
+async function anschreibenNeu(bid, box) {
+  if (MIC_AKTIV) await MIC_AKTIV();
+  await leadSpeichern(bid);
+  const {job} = await api(`/api/bewerbungen/${encodeURIComponent(bid)}/anschreiben`, {method: "POST", body: {art: $("#lArt").value}});
+  await warte(job, box);
+  viewBewerbung(bid);
+}
+
+function kontaktRendern(el, bid) {
+  el.innerHTML = `<p class="small muted" style="margin-top:0">Diese Angaben nutzt Claude für Anschreiben und E-Mail.</p>${leadFormular(D.meta)}
+    <div class="row" style="margin-top:12px"><button id="lSave">Speichern</button><button class="primary" id="lNeu">${D.anschreiben ? "Speichern &amp; Anschreiben neu schreiben" : "Speichern &amp; Anschreiben erstellen"}</button></div><div id="lBox"></div>`;
+  mikrofone(el);
+  $("#lSave").onclick = async () => { await leadSpeichern(bid); $("#lBox").innerHTML = '<div class="okmsg">Gespeichert.</div>'; };
+  $("#lNeu").onclick = async () => {
+    if (D.anschreiben && !confirm("Anschreiben und E-Mail komplett neu schreiben? (Die bisherige Version bleibt im Ordner.)")) return;
+    try { await anschreibenNeu(bid, $("#lBox")); } catch (e) { alertBox($("#lBox"), e.message); }
+  };
+}
+
+function alertBox(el, msg) { el.innerHTML = `<div class="err">${esc(msg)}</div>`; }
+
+const UMFANG = {einmalig: "Nur diese Bewerbung", regel: "Allgemeine Regel", daten: "Datenkorrektur"};
+
+function einordnungRendern(el, bid, fb) {
+  const doc = fb.dokument === "anschreiben" ? "Anschreiben/E-Mail" : "Lebenslauf";
+  el.innerHTML = `<div class="card" style="border-color:var(--accent);margin-top:0">
+    <h3>${doc} überarbeitet (Version ${fb.version}) – Einordnung prüfen</h3>
+    <div class="small muted">${esc(fb.aenderungen)}</div>
+    ${fb.einordnung.map((e, i) => `<div class="card" data-i="${i}">
+      <div class="q">${esc(e.bezug.length > 200 ? e.bezug.slice(0, 200) + " …“" : e.bezug)}</div><div style="margin:4px 0 8px">„${esc(e.kommentar)}“</div>
+      <div class="row"><select class="umf" style="width:auto">${Object.entries(UMFANG).map(([k, v]) => `<option value="${k}" ${k === e.umfang ? "selected" : ""}>${v}</option>`).join("")}</select>
+        <span class="small muted">${esc(e.begruendung)}</span></div>
+      <div class="f-regel ${e.umfang === "regel" ? "" : "hidden"}"><label>Regel (gilt künftig für alle ${fb.dokument === "anschreiben" ? "Anschreiben &amp; E-Mails" : "Lebensläufe"})</label><input type="text" class="regel" value="${esc(e.regel_text || e.kommentar)}"></div>
+      <div class="f-daten ${e.umfang === "daten" ? "" : "hidden"}"><label>Datenkorrektur</label>
+        <div class="row"><input type="text" class="d-st" style="width:150px" placeholder="station-id" value="${esc(e.daten_aenderung?.station || "")}">
+        <select class="d-akt" style="width:auto">${["fakt_hinzufuegen", "fakt_aendern", "feld_aendern"].map(a => `<option ${a === (e.daten_aenderung?.aktion) ? "selected" : ""}>${a}</option>`).join("")}</select>
+        <input type="text" class="d-id" style="width:150px" placeholder="fakt-id / feld" value="${esc(e.daten_aenderung?.fakt_id || e.daten_aenderung?.feld || "")}"></div>
+        <textarea class="d-text" style="min-height:60px;margin-top:6px">${esc(e.daten_aenderung?.text || "")}</textarea></div>
+    </div>`).join("")}
+    <div class="row"><button class="primary" data-best>Übernehmen</button><span class="small muted">Regeln &amp; Datenkorrekturen werden gespeichert.</span></div>
+    <div data-ebox></div></div>`;
+  el.querySelectorAll(".card[data-i]").forEach(c => {
+    $(".umf", c).onchange = e => { $(".f-regel", c).classList.toggle("hidden", e.target.value !== "regel"); $(".f-daten", c).classList.toggle("hidden", e.target.value !== "daten"); };
+  });
+  const best = $("[data-best]", el), ebox = $("[data-ebox]", el);
+  best.onclick = async () => {
+    const einordnung = [...el.querySelectorAll(".card[data-i]")].map(c => {
+      const e = {...fb.einordnung[+c.dataset.i], umfang: $(".umf", c).value};
+      if (e.umfang === "regel") e.regel_text = $(".regel", c).value;
+      if (e.umfang === "daten") {
+        const akt = $(".d-akt", c).value, id = $(".d-id", c).value.trim();
+        e.daten_aenderung = {station: $(".d-st", c).value.trim(), aktion: akt, text: $(".d-text", c).value, ...(akt === "feld_aendern" ? {feld: id} : {fakt_id: id})};
+      }
+      return e;
+    });
+    try {
+      const r = await api(`/api/bewerbungen/${encodeURIComponent(bid)}/einordnung`, {method: "POST", body: {feedback_id: fb.id, einordnung}});
+      ebox.innerHTML = `<div class="okmsg">${r.protokoll.map(esc).join("\n")}</div>`;
+      best.disabled = true; fb.bestaetigt = true;
+      if (einordnung.some(e => e.umfang === "daten")) setTimeout(() => viewBewerbung(bid), 1800);
+    } catch (e) { alertBox(ebox, e.message); }
+  };
+}
+
+function passungRendern(el) {
+  const m = D.meta, st = D.stelle, p = m.passung;
+  const cls = {erfuellt: "ok", teilweise: "mid", fehlt: "bad"};
+  const kopf = p ? `<div class="vbox ${passStufe(p.score)}">${passRing(p.score, true)}<div style="flex:1">
+        <div class="row" style="gap:8px"><b>Passung ${p.score} %</b><span class="chip ${EMPF[p.empfehlung]?.[1] || ""}">${esc(EMPF[p.empfehlung]?.[0] || p.empfehlung)}</span></div>
+        <div class="small" style="margin-top:3px">${esc(p.fazit)}</div></div></div>
+      <div class="bar" style="height:10px;margin:-4px 0 16px"><div style="width:${p.score}%;background:var(--${p.score >= 75 ? "accent" : p.score >= 50 ? "warn" : "bad"})"></div></div>
+      ${p.staerken?.length ? `<h3>Was gut passt</h3><ul class="fakten" style="margin-bottom:14px">${p.staerken.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+      ${p.luecken?.length ? `<h3>Was fehlt</h3>${p.luecken.map(l => `<div class="card" style="margin:6px 0"><div class="row" style="gap:8px"><span class="chip ${GEWICHT[l.gewicht] || ""}">${esc(l.gewicht)}</span><b class="small" style="flex:1">${esc(l.was)}</b></div>
+          <div class="small muted" style="margin-top:4px">→ ${esc(l.wie_schliessen)}</div></div>`).join("")}` : ""}
+      ${p.richtungen?.length ? `<h3 style="margin-top:14px">Um für solche Stellen zu passen</h3><ul class="fakten" style="margin-bottom:14px">${p.richtungen.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}`
+    : `<div class="warnbox">Für diese (ältere) Bewerbung gibt es noch keine Passungs-Einschätzung – sie entsteht beim nächsten „Änderungen umsetzen“.</div>`;
+  el.innerHTML = `${kopf}
+    ${m.warnungen?.length ? `<div class="err" style="margin:0 0 14px">${m.warnungen.map(esc).join("\n")}</div>` : ""}
+    <h3>Was die Stelle sucht</h3><p class="small">${esc(st.zusammenfassung)}</p>
+    <h3>Schwerpunkte im Lebenslauf</h3><p class="small">${esc(m.begruendung)}</p>
+    ${D.weggelassen?.length ? `<h3>Bewusst weggelassen</h3><p class="small">${D.weggelassen.map(esc).join(" · ")}</p>` : ""}
+    ${D.gestrichen ? `<p class="small muted">Wegen Platz automatisch gestrichen: ${D.gestrichen} Stichpunkt(e) mit niedriger Priorität.</p>` : ""}
+    <h3>Abdeckung der Anforderungen</h3>
+    <table><tr><th>Anforderung</th><th>Status</th><th>Beleg</th></tr>
+    ${(m.abdeckung || []).map(a => `<tr><td>${esc(a.anforderung)}</td><td><span class="chip ${cls[a.status] || ""}">${esc(a.status)}</span></td><td class="small muted">${esc(a.beleg)}</td></tr>`).join("")}</table>
+    <h3 style="margin-top:18px">Keywords der Anzeige</h3><div class="row">${(st.keywords || []).map(k => `<span class="chip">${esc(k)}</span>`).join("")}</div>`;
+}
+
+function verlaufRendern(el) {
+  const sv = (D.meta.status_verlauf || []).slice().reverse();
+  el.innerHTML = `<h3>Status</h3>${sv.map(s => `<div class="row small" style="gap:8px;margin:4px 0">${s.quelle === "kontakt" ? '<span class="chip">Kontakt</span>' : `<span class="chip st-${esc(s.status)}">${esc(STATUS_LISTE[s.status] || s.status)}</span>`}<span class="muted">${esc(datumKurz(s.zeit))}</span>${s.notiz ? esc(s.notiz) : ""}</div>`).join("") || '<div class="small muted">–</div>'}
+    <h3 style="margin-top:16px">Überarbeitungen</h3>
+    ${D.feedback.length ? D.feedback.slice().reverse().map(f => `<div class="card">
+      <div class="row"><b>${f.dokument === "anschreiben" ? "Anschreiben" : "Lebenslauf"} → Version ${f.version}</b></div>
+      <div class="small muted" style="margin:6px 0">${esc(f.aenderungen)}</div>
+      ${(f.kommentare || []).map(k => `<div class="small">• „${esc(k.text)}“</div>`).join("")}
+      ${(f.hinweise || []).map(h => `<div class="warnbox small" style="margin-top:6px">${esc(h)}</div>`).join("")}</div>`).join("")
+    : '<div class="small muted">Noch keine.</div>'}`;
+}
+
+// ---- Export
+function verAuswahl(k, liste, aktuell, basis) {
+  if (liste.length < 2) return liste.length ? `<span class="small muted">Version ${liste[0]}</span>` : "";
+  return `<select data-ver="${k}" style="width:auto;padding:4px 8px">${liste.slice().reverse().map(x => `<option value="${x}" ${x === aktuell ? "selected" : ""}>Version ${x}${basis[x] ? ` (aus ${basis[x]})` : ""}${x === aktuell ? " (aktuell)" : ""}</option>`).join("")}</select>`;
+}
+
+const SPRACHNAME = {de: "Deutsch", en: "Englisch"};
+function sprachAuswahl(d) {
+  const teile = d.sprachteile || [];
+  if (!teile.length) return "";
+  const gewaehlt = (D.mappe_sprachen || {})[d.id] || (teile.some(t => t.sprache === D.meta.sprache) ? D.meta.sprache : "alle");
+  const opt = (wert, text) => `<option value="${wert}" ${wert === gewaehlt ? "selected" : ""}>${esc(text)}</option>`;
+  return `<select data-spr="${esc(d.id)}" style="width:auto;padding:4px 8px" title="Das Dokument enthält mehrere Sprachen">
+    ${teile.map(t => opt(t.sprache, `${SPRACHNAME[t.sprache] || t.sprache} (S. ${t.von}${t.bis > t.von ? `–${t.bis}` : ""})`)).join("")}${opt("alle", "Alle Sprachen")}</select>`;
+}
+
+function exportDialog(bid) {
+  const enc = encodeURIComponent(bid), vorschlag = new Set(D.mappe_vorschlag || []);
+  const ov = document.createElement("div"); ov.className = "overlay";
+  ov.innerHTML = `<div class="panel modal">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Bewerbungsmappe exportieren</h2><button class="x" data-zu style="font-size:22px">×</button></div>
+    <p class="small muted">Vorschlag für diese Stelle – Häkchen setzen oder entfernen. Reihenfolge im PDF: Anschreiben → Lebenslauf → Anlagen.</p>
+    <label class="row chk"><input type="checkbox" data-x="anschreiben" ${D.anschreiben ? "checked" : "disabled"}> <span style="flex:1">Anschreiben ${D.anschreiben ? "" : '<span class="small muted">(noch keins erstellt)</span>'}</span>
+      ${D.anschreiben ? verAuswahl("an", D.anschreiben_versionen || [], D.meta.anschreiben_version, {}) : ""}</label>
+    <label class="row chk"><input type="checkbox" data-x="cv" checked> <span style="flex:1">Lebenslauf</span>
+      ${verAuswahl("cv", D.versionen, D.meta.version, D.meta.basis || {})}</label>
+    <div class="small muted" style="margin-top:12px">Anlagen</div>
+    ${D.dokumente.length ? D.dokumente.map(d => `<label class="row chk"><input type="checkbox" data-anl="${esc(d.id)}" ${vorschlag.has(d.id) ? "checked" : ""}>
+        <span class="chip">${esc(DOKART[d.art] || d.art || "")}</span> <span style="flex:1">${esc(d.titel)} <span class="small muted">${esc(d.datum || "")}</span></span>
+        ${sprachAuswahl(d)}${vorschlag.has(d.id) ? '<span class="chip ok">empfohlen</span>' : ""}</label>`).join("")
+      : '<div class="small muted">Keine Dokumente – unter „Daten“ → „Dokumente hinzufügen“.</div>'}
+    ${D.anschreiben ? `<label class="row chk" style="margin-top:12px"><input type="checkbox" data-x="anlagenzeile" ${(D.anschreiben.anlagenzeile ?? D.anlagenzeile_standard ?? true) ? "checked" : ""}> <span>Zeile „Anlagen“ im Anschreiben <span class="small muted">(nennt genau, was du hier auswählst)</span></span></label>` : ""}
+    <div class="row" style="margin-top:8px"><button class="primary" data-go>PDF erstellen</button><button class="ghost" data-zu>Abbrechen</button></div>
+    <div data-box></div></div>`;
+  document.body.appendChild(ov);
+  const zu = () => ov.remove();
+  ov.querySelectorAll("[data-zu]").forEach(b => b.onclick = zu);
+  ov.onclick = e => { if (e.target === ov) zu(); };
+  const box = $("[data-box]", ov), go = $("[data-go]", ov);
+  go.onclick = async () => {
+    const anlagen = [...ov.querySelectorAll("[data-anl]")].filter(c => c.checked).map(c => {
+      const s = $(`[data-spr="${c.dataset.anl}"]`, ov);
+      return s ? `${c.dataset.anl}@${s.value}` : c.dataset.anl;
+    });
+    go.disabled = true;
+    try {
+      const ver = k => { const s = $(`[data-ver="${k}"]`, ov); return s ? +s.value : null; };
+      const {job} = await api(`/api/bewerbungen/${enc}/mappe`, {method: "POST", body: {anlagen,
+        mit_anschreiben: $('[data-x="anschreiben"]', ov).checked, mit_lebenslauf: $('[data-x="cv"]', ov).checked,
+        cv_version: ver("cv"), anschreiben_version: ver("an"),
+        anlagenzeile: $('[data-x="anlagenzeile"]', ov) ? $('[data-x="anlagenzeile"]', ov).checked : null}});
+      const r = await warte(job, box);
+      const mb = (r.groesse / 1048576).toFixed(1), url = `/dateien/${enc}/${encodeURIComponent(r.datei)}`;
+      box.innerHTML = `<div class="card" style="border-color:var(--accent)"><b>${esc(r.datei)}</b><div class="small muted">${mb} MB</div>
+        ${mb > 5 ? '<div class="small warnline">Achtung: über 5 MB – manche Portale lehnen das ab. Ggf. Anlagen reduzieren.</div>' : ""}
+        ${(r.fehlend || []).length ? `<div class="small warnline">Achtung: ${r.fehlend.length} Anlage(n) konnten nicht umgewandelt werden.</div>` : ""}
+        <div class="row" style="margin-top:10px"><a href="${url}" download><button class="small primary">Herunterladen</button></a>
+          <a href="${url}" target="_blank"><button class="small ghost">Ansehen ↗</button></a>
+          ${(D.meta.status || "entwurf") === "entwurf" ? '<button class="small" data-ab>Als „Abgeschickt“ markieren</button>' : ""}</div></div>`;
+      const ab = $("[data-ab]", box);
+      if (ab) ab.onclick = async () => { await api(`/api/bewerbungen/${enc}/status`, {method: "PUT", body: {status: "abgeschickt"}}); zu(); viewBewerbung(bid); };
+    } catch (e) { box.insertAdjacentHTML("beforeend", `<div class="err">${esc(e.message)}</div>`); }
+    go.disabled = false;
+  };
+}
+
+// ------------------------------------------------------------------ Stationen anzeigen & bearbeiten
+const KATEGORIEN = {arbeit: "Arbeit", ausbildung: "Ausbildung", projekt: "Projekt", engagement: "Engagement", auszeichnung: "Auszeichnung"};
+const gleich = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const monat = d => !d ? "" : d === "heute" ? "heute" : d.split("-").reverse().join("/");
+function zeitraum(o) {
+  if (!o.start) return o.ende === "heute" ? "laufend" : "Zeitraum fehlt";
+  return o.ende && o.ende !== o.start ? `${monat(o.start)} – ${monat(o.ende)}` : monat(o.start);
+}
+
+function stationAnsicht(o, vorher) {
+  const neuB = '<span class="chip ok">neu</span>', geaendertB = '<span class="chip mid">geändert</span>';
+  const mark = (...k) => vorher && k.some(x => !gleich(vorher[x], o[x])) ? " " + geaendertB : "";
+  const alt = Object.fromEntries((vorher?.fakten || []).map(f => [f.id, f]));
+  const fakten = (o.fakten || []).map(f => {
+    const st = !vorher ? "" : !alt[f.id] ? neuB + " " : !gleich(alt[f.id], f) ? geaendertB + " " : "";
+    const tags = [...(f.werkzeuge || []).map(t => `<span class="chip tool">${esc(t)}</span>`), ...(f.kompetenzen || []).map(t => `<span class="chip">${esc(t)}</span>`)];
+    return `<li>${st}${esc(f.text)}
+      ${f.ergebnis ? `<div class="small"><b>Ergebnis:</b> ${esc(f.ergebnis)}</div>` : ""}
+      ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
+      ${f.hinweis ? `<div class="small warnline">${esc(f.hinweis)}</div>` : ""}</li>`;
+  }).join("");
+  const entfernt = vorher ? (vorher.fakten || []).filter(f => !(o.fakten || []).some(x => x.id === f.id)) : [];
+  const unter = o.untertitel?.de || o.organisation || "";
+  return `<div class="stv">
+    <div class="row" style="gap:8px"><span class="chip">${esc(KATEGORIEN[o.kategorie] || o.kategorie || "?")}</span>${o.aktiv === false ? '<span class="chip bad">inaktiv</span>' : ""}<b style="font-size:16px">${esc(o.titel?.de || "(ohne Titel)")}</b>${mark("titel")}</div>
+    ${o.titel?.en ? `<div class="small muted">EN: ${esc(o.titel.en)}${o.untertitel?.en ? " · " + esc(o.untertitel.en) : ""}</div>` : ""}
+    <div class="small" style="margin-top:4px">${unter ? esc(unter) + mark("untertitel") + " · " : ""}${esc(zeitraum(o))}${mark("start", "ende")}${o.ort ? " · " + esc(o.ort) : ""}</div>
+    ${o.rahmen ? `<p class="small" style="margin:8px 0 0"><b>Rahmen:</b> ${esc(o.rahmen)}${mark("rahmen")}</p>` : ""}
+    ${o.beschreibung ? `<p class="small" style="white-space:pre-wrap;margin:8px 0 0"><b>Beschreibung:</b> ${esc(o.beschreibung.trim())}${mark("beschreibung")}</p>` : ""}
+    <div class="small muted" style="margin-top:10px">Fakten (${(o.fakten || []).length})</div>
+    <ul class="fakten">${fakten || '<li class="muted small">Noch keine Fakten.</li>'}</ul>
+    ${entfernt.length ? `<div class="small" style="color:var(--bad)">Entfernt: ${entfernt.map(f => esc(f.text.slice(0, 70))).join(" · ")}</div>` : ""}
+  </div>`;
+}
+
+function stationFormular(el, o) {
+  const feld = (k, label, typ = "input") => `<label>${label}${typ === "textarea" ? `<textarea data-f="${k}" style="min-height:70px"></textarea>` : `<input type="text" data-f="${k}">`}</label>`;
+  el.innerHTML = `<div class="form">
+    <div class="grid-f">
+      ${feld("titel.de", "Titel (Deutsch)")}${feld("titel.en", "Titel (Englisch)")}
+      ${feld("untertitel.de", "Zeile darunter (Deutsch)")}${feld("untertitel.en", "Zeile darunter (Englisch)")}
+      ${feld("organisation", "Organisation")}${feld("ort", "Ort")}
+      ${feld("start", "Start (JJJJ-MM)")}${feld("ende", "Ende (JJJJ-MM oder „heute“)")}
+      ${feld("id", "Kurz-ID (a–z, 0–9, Bindestrich)")}
+      <label>Kategorie<select data-f="kategorie">${Object.entries(KATEGORIEN).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+      <label>Im Lebenslauf verwenden<select data-f="aktiv"><option value="true">ja</option><option value="false">nein (inaktiv)</option></select></label>
+    </div>
+    ${feld("rahmen", "Rahmen (Vertragsart, Umfang, Team …)", "textarea")}
+    ${feld("beschreibung", "Beschreibung", "textarea")}
+    <div class="small muted" style="margin-top:14px">Fakten</div><div class="fliste"></div>
+    <button type="button" class="small ghost" data-add>+ Fakt</button>
+  </div>`;
+  const hol = k => k.split(".").reduce((x, t) => x?.[t], o);
+  el.querySelectorAll("[data-f]").forEach(i => { const v = hol(i.dataset.f); i.value = i.dataset.f === "aktiv" ? String(v !== false) : (v ?? ""); });
+  const liste = $(".fliste", el);
+  const faktKarte = f => {
+    const d = document.createElement("div"); d.className = "fcard"; d.dataset.id = f.id || "";
+    d.innerHTML = `<button type="button" class="x" title="Fakt löschen">×</button>
+      <textarea data-k="text" style="min-height:60px" placeholder="Was genau, wie, wofür?"></textarea>
+      <div class="grid-f">
+        <label>Werkzeuge (mit Komma)<input type="text" data-k="werkzeuge"></label>
+        <label>Kompetenzen (mit Komma)<input type="text" data-k="kompetenzen"></label>
+        <label>Ergebnis<input type="text" data-k="ergebnis"></label>
+        <label>Hinweis (z. B. vertraulich)<input type="text" data-k="hinweis"></label>
+      </div>`;
+    d.querySelectorAll("[data-k]").forEach(i => { const v = f[i.dataset.k]; i.value = Array.isArray(v) ? v.join(", ") : (v || ""); });
+    $(".x", d).onclick = () => d.remove();
+    liste.appendChild(d);
+  };
+  (o.fakten || []).forEach(faktKarte);
+  $("[data-add]", el).onclick = () => { faktKarte({}); liste.lastChild.querySelector("textarea").focus(); };
+  return () => {
+    const neu = JSON.parse(JSON.stringify(o));
+    el.querySelectorAll("[data-f]").forEach(i => {
+      const pfad = i.dataset.f.split("."), v = i.dataset.f === "aktiv" ? i.value === "true" : i.value.trim();
+      if (pfad.length === 2) { neu[pfad[0]] = neu[pfad[0]] || {}; neu[pfad[0]][pfad[1]] = v; } else neu[pfad[0]] = v;
+    });
+    const alteFakten = Object.fromEntries((o.fakten || []).map(f => [f.id, f]));
+    neu.fakten = [...liste.querySelectorAll(".fcard")].map(d => {
+      const f = {...(alteFakten[d.dataset.id] || {}), id: d.dataset.id};
+      d.querySelectorAll("[data-k]").forEach(i => {
+        f[i.dataset.k] = ["werkzeuge", "kompetenzen"].includes(i.dataset.k) ? i.value.split(",").map(x => x.trim()).filter(Boolean) : i.value.trim();
+      });
+      return f;
+    }).filter(f => f.text);
+    return neu;
+  };
+}
+
+// Karte mit lesbarer Ansicht, Formular, „Mit Claude ändern“ und Speichern
+function stationKarte(el, {obj, vorher = null, kopf = "", altId = null, formular = false, onGespeichert = null, basis = null}) {
+  let aktuell = JSON.parse(JSON.stringify(obj)), modus = formular ? "form" : "ansicht", getter = null, gespeichert = false;
+  el.innerHTML = `${kopf}<div class="sk-body"></div>
+    <div class="sk-chat hidden card" style="background:var(--bg)"><b class="small">Mit Claude ändern</b>
+      <textarea data-mic style="min-height:60px;margin-top:6px" placeholder="z. B. „Ergänze beim Tool: spart pro Planung ca. 30 Minuten“ oder „Englischer Titel: Working Student“"></textarea>
+      <div class="row" style="margin-top:6px"><button type="button" class="small" data-act="send">Ändern lassen</button><span class="small muted">Danach prüfen und speichern.</span></div><div data-box></div></div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="small ghost" data-act="modus"></button>
+      <button type="button" class="small ghost" data-act="chat">Mit Claude ändern</button>
+      <span style="flex:1"></span><span class="small" data-msg></span>
+      <button type="button" class="small primary" data-act="save">Speichern</button></div>`;
+  const body = $(".sk-body", el), msg = $("[data-msg]", el), saveBtn = $('[data-act="save"]', el);
+  const zeichnen = () => {
+    if (modus === "form") { getter = stationFormular(body, aktuell); } else { getter = null; body.innerHTML = stationAnsicht(aktuell, vorher); }
+    $('[data-act="modus"]', el).textContent = modus === "form" ? "Fertig bearbeitet" : "Bearbeiten";
+  };
+  const uebernehmen = () => { if (getter) aktuell = getter(); };
+  $('[data-act="modus"]', el).onclick = () => { uebernehmen(); modus = modus === "form" ? "ansicht" : "form"; zeichnen(); };
+  $('[data-act="chat"]', el).onclick = () => { const c = $(".sk-chat", el); c.classList.toggle("hidden"); mikrofone(c); $("textarea", c).focus(); };
+  $('[data-act="send"]', el).onclick = async () => {
+    const ta = $(".sk-chat textarea", el), box = $("[data-box]", el);
+    if (MIC_AKTIV) await MIC_AKTIV();
+    if (!ta.value.trim()) return;
+    uebernehmen();
+    try {
+      const {job} = await api("/api/daten/stationen/aendern", {method: "POST", body: {station: aktuell, anweisung: ta.value}});
+      const r = await warte(job, box);
+      aktuell = r.station; modus = "ansicht"; zeichnen();
+      box.innerHTML = `<div class="okmsg">${esc(r.zusammenfassung)}</div>`; ta.value = "";
+      gespeichert = false; saveBtn.disabled = false; msg.textContent = "";
+    } catch (e) { alertBox(box, e.message); }
+  };
+  const speichern = async () => {
+    if (gespeichert) return true;
+    uebernehmen();
+    try {
+      let r;
+      try {
+        r = await api("/api/daten/stationen/obj", {method: "PUT", body: {obj: aktuell, alte_id: altId, basis}});
+      } catch (e) {
+        if (e.status !== 409 || !confirm(e.message + "\n\nTrotzdem speichern? (Alternativ: abbrechen und die Befragung neu auswerten.)")) throw e;
+        r = await api("/api/daten/stationen/obj", {method: "PUT", body: {obj: aktuell, alte_id: altId}});
+      }
+      gespeichert = true; saveBtn.disabled = true; altId = r.id;
+      msg.innerHTML = `<span style="color:var(--accent-ink)">✓ gespeichert</span>`;
+      if (onGespeichert) await onGespeichert(r.id);
+      return true;
+    } catch (e) { msg.innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; return false; }
+  };
+  saveBtn.onclick = speichern;
+  zeichnen();
+  return {speichern, get gespeichert() { return gespeichert; }};
+}
+
+// ------------------------------------------------------------------ Daten & Interviews (ein Reiter)
+let DATEN = null, IVLISTE = [], ENTW = {}, SEL = null, STAB = "uebersicht", DOKLISTE = [], GRUPPEN = {};
+let IV_WAHL = false, IV_GEWAEHLT = new Set();
+let NUR_LUECKEN = false;
+try { NUR_LUECKEN = localStorage.getItem("nurLuecken") === "1"; } catch (e) {}
+const STUFE = {gut: "gut erfasst", mittel: "ausbaufähig", luecken: "lückenhaft"};
+function ring(v, gross = false) {
+  if (!v) return "";
+  const titel = `Vollständigkeit ${v.score} % (${STUFE[v.stufe]})${v.fehlt?.length ? " – fehlt: " + v.fehlt.join(", ") : ""}${v.hinweis ? " · " + v.hinweis : ""}`;
+  return `<span class="ring ${v.stufe}${gross ? " gross" : ""}" style="--p:${v.score}" title="${esc(titel)}">${gross ? `<b>${v.score}</b>` : ""}</span>`;
+}
+let OFFEN_KAT = {};
+try { OFFEN_KAT = JSON.parse(localStorage.getItem("offenKat") || "{}"); } catch (e) {}
+const KAT_REIHE = [["arbeit", "Arbeit"], ["ausbildung", "Ausbildung"], ["projekt", "Projekte"], ["engagement", "Engagement"], ["auszeichnung", "Auszeichnungen"]];
+const ART = {basis: "Basisfrage", vertiefung: "Vertiefung", abschluss: "Abschluss"};
+
+async function datenLaden() {
+  [DATEN, IVLISTE, ENTW, DOKLISTE, GRUPPEN] = await Promise.all([api("/api/daten"), api("/api/interviews"), api("/api/interviews/entwuerfe"),
+    api("/api/dokumente"), api("/api/gruppen")]);
+}
+
+async function viewDaten(arg) {
+  await datenLaden();
+  app.innerHTML = `<div class="dlayout"><aside class="panel side" id="side"></aside><section id="ed"></section></div>`;
+  seitenleiste();
+  auswahl(arg || "", false);
+}
+
+const entwurfKey = s => s.id || ("neu:" + (s.modus === "station" ? s.station : s.modus === "entdecken" ? "__entdecken" : "__neu"));
+
+function seitenleiste() {
+  const side = $("#side"); if (!side) return;
+  const scroll = side.scrollTop;
+  const ivZu = sid => IVLISTE.find(i => i.modus === "station" && i.station === sid);
+  const hatEntwurf = sid => Object.keys(ENTW).some(k => k === "neu:" + sid || (ivZu(sid) && k === ivZu(sid).id));
+  const gruppe = (key, label, anzahl, inhalt) => {
+    const zu = OFFEN_KAT[key] === false;
+    return `<div class="grp"><button class="grp-h" data-kat="${key}"><span class="chev ${zu ? "" : "auf"}">▸</span><span style="flex:1;text-align:left">${label}</span><span class="small muted">${anzahl}</span></button>
+      <div class="grp-b ${zu ? "hidden" : ""}">${inhalt}</div></div>`;
+  };
+  const stationItem = x => {
+    const iv = ivZu(x.id);
+    if (NUR_LUECKEN && x.vollstaendigkeit?.stufe === "gut" && SEL !== x.id) return "";
+    return `<div class="item ${x.aktiv ? "" : "off"}" data-sel="${esc(x.id)}">${ring(x.vollstaendigkeit)}<span class="t">${esc(x.titel)}</span>
+      ${hatEntwurf(x.id) ? '<span class="dot" title="Unabgeschickte Antwort"></span>' : ""}
+      ${iv ? `<span class="small muted" title="Befragung mit ${iv.fragen} Antworten${iv.fertig ? ", abgeschlossen" : ""}${iv.uebernommen ? "" : " – noch nicht übernommen"}">${iv.fragen} Antw.${iv.uebernommen ? "" : "*"}${iv.laeuft ? " · läuft" : iv.vorschlag ? " · Vorschlag" : ""}</span>` : ""}
+      <span class="small muted">${x.fakten} F.</span></div>`;
+  };
+  const zaehl = st => DATEN.stationen.filter(x => x.vollstaendigkeit?.stufe === st).length;
+  let h = `<div class="uebersichtsleiste small">
+      <span title="gut erfasst"><span class="ring gut" style="--p:100"></span> ${zaehl("gut")}</span>
+      <span title="ausbaufähig"><span class="ring mittel" style="--p:60"></span> ${zaehl("mittel")}</span>
+      <span title="lückenhaft"><span class="ring luecken" style="--p:30"></span> ${zaehl("luecken")}</span>
+      <label class="row" style="margin:0 0 0 auto;gap:5px;color:var(--ink)"><input type="checkbox" id="nurLuecken" ${NUR_LUECKEN ? "checked" : ""}> nur Lücken</label></div>
+    <div class="row" style="gap:6px;margin-bottom:12px"><button class="small primary" data-sel="fehlt">Was fehlt noch?${ENTW["neu:__entdecken"] ? ' <span class="dot"></span>' : ""}</button><button class="small" data-sel="neu">+ Neue Station</button>
+      <button class="small" id="dokPlus" title="Zeugnisse, Zertifikate … hochladen – auch per Drag &amp; Drop auf diese Leiste">+ Dokumente</button></div>`;
+  const bekannt = KAT_REIHE.map(k => k[0]);
+  for (const [kat, label] of KAT_REIHE) {
+    const items = DATEN.stationen.filter(x => x.kategorie === kat);
+    const luecken = items.filter(x => x.vollstaendigkeit?.stufe !== "gut").length;
+    h += gruppe(kat, label, NUR_LUECKEN ? `${luecken}/${items.length}` : items.length,
+      items.map(stationItem).join("") || `<div class="small muted" style="padding:4px 10px 4px 24px">${items.length ? "alles gut erfasst ✓" : "–"}</div>`);
+  }
+  const rest = DATEN.stationen.filter(x => !bekannt.includes(x.kategorie));
+  if (rest.length) h += gruppe("sonstige", "Sonstige", rest.length, rest.map(stationItem).join(""));
+  const dokOffen = DOKLISTE.filter(d => d.status === "analysiert" && d.stationen?.length && !d.zuordnung_bestaetigt).length;
+  h += gruppe("dokumente", "Dokumente", DOKLISTE.length, `<div class="item" data-sel="dokumente" style="padding-left:24px"><span class="t" style="font-weight:400">Alle Dokumente${dokOffen ? ` <span class="chip mid">${dokOffen} Vorschlag${dokOffen > 1 ? "e" : ""}</span>` : ""}</span></div>` +
+    DOKLISTE.map(d => `<div class="item" data-sel="dok:${esc(d.id)}"><span class="t" style="font-weight:400">${esc(d.titel || d.dateiname)}</span>
+      ${d.status === "analysiert" ? (d.stationen?.length && !d.zuordnung_bestaetigt ? '<span class="dot" title="Zuordnung bestätigen"></span>' : "") : `<span class="chip ${d.status === "fehler" ? "bad" : "mid"}">${d.status === "fehler" ? "Fehler" : "liest …"}</span>`}</div>`).join(""));
+  h += `<div class="item" data-sel="person" style="margin-top:6px"><span class="t">Stammdaten &amp; Kenntnisse</span></div>
+    <div class="item" data-sel="gruppen"><span class="t">Zusammenfassungen</span><span class="small muted" title="Gruppen ähnlicher Stationen, z. B. mehrere Kellnerjobs">${Object.keys(GRUPPEN).length}</span></div>`;
+  IV_GEWAEHLT = new Set([...IV_GEWAEHLT].filter(id => IVLISTE.some(i => i.id === id)));
+  const ivLeiste = !IVLISTE.length ? "" : IV_WAHL
+    ? `<div class="row small" style="gap:6px;padding:4px 6px 6px 24px"><button class="small ghost" data-ivalle>${IV_GEWAEHLT.size === IVLISTE.length ? "Keine" : "Alle"}</button>
+        <button class="small" data-ivloeschen style="color:var(--bad)" ${IV_GEWAEHLT.size ? "" : "disabled"}>${IV_GEWAEHLT.size} löschen</button>
+        <button class="small ghost" data-ivwahl>Fertig</button></div>`
+    : `<div class="row small" style="padding:2px 6px 6px 24px"><button class="small ghost" data-ivwahl>Mehrere auswählen …</button></div>`;
+  h += gruppe("interviews", "Bisherige Befragungen", IVLISTE.length, ivLeiste + IVLISTE.map(i => `<div class="item" data-sel="iv:${esc(i.id)}" data-iv="${esc(i.id)}">
+      ${IV_WAHL ? `<input type="checkbox" data-ivcheck="${esc(i.id)}" ${IV_GEWAEHLT.has(i.id) ? "checked" : ""}>` : ""}
+      <span class="t" style="font-weight:400">${esc(i.titel)}<span class="small muted" style="display:block">${esc((i.geaendert || "").replace("T", " ").slice(0, 16))} · ${i.fragen} Antw.</span></span>
+      ${ENTW[i.id] ? '<span class="dot" title="Unabgeschickte Antwort"></span>' : ""}
+      ${i.laeuft ? '<span class="chip">wertet aus</span>' : i.vorschlag ? '<span class="chip tool">Vorschlag bereit</span>' : `<span class="chip ${i.uebernommen ? "ok" : "mid"}">${i.uebernommen ? "übernommen" : "offen"}</span>`}
+      ${IV_WAHL ? "" : `<button class="x" data-del="${esc(i.id)}" title="Diese Befragung löschen">×</button>`}</div>`).join("") || '<div class="small muted" style="padding:4px 10px">Noch keine.</div>');
+  side.innerHTML = h;
+  side.scrollTop = scroll;
+  $("#dokPlus", side).onclick = async () => { await auswahl("dokumente"); $("#datei")?.click(); };
+  side.ondragover = e => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); side.classList.add("over"); } };
+  side.ondragleave = () => side.classList.remove("over");
+  side.ondrop = async e => { e.preventDefault(); side.classList.remove("over"); if (SEL !== "dokumente") await auswahl("dokumente"); hochladen(e.dataTransfer.files); };
+  side.querySelectorAll("[data-sel]").forEach(i => {
+    i.classList.toggle("on", i.dataset.sel === SEL);
+    i.onclick = e => {
+      if (e.target.closest("[data-del]")) return;
+      if (IV_WAHL && i.dataset.iv) {  // im Auswahlmodus: anhaken statt öffnen
+        const id = i.dataset.iv;
+        IV_GEWAEHLT.has(id) ? IV_GEWAEHLT.delete(id) : IV_GEWAEHLT.add(id);
+        return seitenleiste();
+      }
+      auswahl(i.dataset.sel);
+    };
+  });
+  const nl = side.querySelector("#nurLuecken");
+  if (nl) nl.onchange = () => { NUR_LUECKEN = nl.checked; try { localStorage.setItem("nurLuecken", NUR_LUECKEN ? "1" : "0"); } catch (e) {} seitenleiste(); };
+  side.querySelectorAll("[data-ivwahl]").forEach(b => b.onclick = () => { IV_WAHL = !IV_WAHL; IV_GEWAEHLT.clear(); seitenleiste(); });
+  const alle = side.querySelector("[data-ivalle]");
+  if (alle) alle.onclick = () => { IV_GEWAEHLT = IV_GEWAEHLT.size === IVLISTE.length ? new Set() : new Set(IVLISTE.map(i => i.id)); seitenleiste(); };
+  const weg = side.querySelector("[data-ivloeschen]");
+  if (weg) weg.onclick = async () => {
+    const ids = [...IV_GEWAEHLT];
+    if (!ids.length || !confirm(`${ids.length} Befragung(en) löschen? (Sie werden in den Papierkorb-Ordner verschoben.)`)) return;
+    for (const id of ids) await api("/api/interviews/" + id, {method: "DELETE"}).catch(() => {});
+    IV_WAHL = false; IV_GEWAEHLT.clear();
+    await datenLaden(); seitenleiste();
+    if (ids.some(id => SEL === "iv:" + id)) auswahl("");
+  };
+  side.querySelectorAll("[data-kat]").forEach(b => b.onclick = () => {
+    const body = b.nextElementSibling, zu = body.classList.toggle("hidden");
+    OFFEN_KAT[b.dataset.kat] = !zu; $(".chev", b).classList.toggle("auf", !zu);
+    try { localStorage.setItem("offenKat", JSON.stringify(OFFEN_KAT)); } catch (e) {}
+  });
+  side.querySelectorAll("[data-del]").forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    if (!confirm("Diese Befragung löschen? (Sie wird in den Papierkorb-Ordner verschoben.)")) return;
+    await api("/api/interviews/" + b.dataset.del, {method: "DELETE"});
+    await datenLaden(); seitenleiste();
+    if (SEL === "iv:" + b.dataset.del) auswahl("");
+  });
+}
+
+async function auswahl(sel, hashSetzen = true) {
+  if (MIC_AKTIV) await MIC_AKTIV();
+  SEL = sel;
+  if (hashSetzen) history.replaceState(null, "", "#daten" + (sel ? "/" + encodeURIComponent(sel) : ""));
+  $("#side").querySelectorAll("[data-sel]").forEach(i => i.classList.toggle("on", i.dataset.sel === sel));
+  const ed = $("#ed");
+  try {
+    if (!sel) ed.innerHTML = `<div class="panel empty">Links eine Station wählen – oder mit „Was fehlt noch?“ eine Befragung starten.</div>`;
+    else if (sel === "person") personEditor(ed);
+    else if (sel === "fehlt") { ed.innerHTML = `<div class="panel"><div id="ivBereich"></div></div>`; await interviewPanel($("#ivBereich"), "__entdecken"); }
+    else if (sel === "neu") neueStation(ed);
+    else if (sel === "dokumente") dokumentePanel(ed);
+    else if (sel.startsWith("dok:")) dokumentePanel(ed, sel.slice(4));
+    else if (sel === "gruppen") gruppenEditor(ed);
+    else if (sel.startsWith("iv:")) {
+      const s = await api("/api/interviews/" + sel.slice(3));
+      if (s.modus === "station" && DATEN.stationen.some(x => x.id === s.station)) stationPanel(ed, s.station, "interview", s);
+      else { ed.innerHTML = `<div class="panel"><div id="ivBereich"></div></div>`; interviewRendern($("#ivBereich"), s); }
+    }
+    else if (DATEN.stationen.some(x => x.id === sel)) stationPanel(ed, sel);
+    else ed.innerHTML = `<div class="panel empty">Nicht gefunden.</div>`;
+  } catch (e) { ed.innerHTML = `<div class="panel"><div class="err">${esc(e.message)}</div></div>`; }
+}
+
+async function nachSpeichern() {
+  await datenLaden(); seitenleiste();
+}
+
+function stationPanel(ed, sid, tab = null, session = null) {
+  const x = DATEN.stationen.find(y => y.id === sid);
+  if (tab) STAB = tab;
+  const iv = IVLISTE.find(i => i.modus === "station" && i.station === sid);
+  const tabs = [["uebersicht", "Übersicht"], ["interview", `Befragung${iv ? ` (${iv.fragen})` : ""}`], ["freitext", "Freitext"], ["yaml", "YAML"]];
+  ed.innerHTML = `<div class="panel">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.titel)}</h2>
+      <span class="small muted">${esc(KATEGORIEN[x.kategorie] || x.kategorie)} · ${esc(zeitraum(x.obj))}${x.aktiv ? "" : " · inaktiv"}</span></div>
+    <div class="tabs" style="margin-top:12px">${tabs.map(([k, l]) => `<button data-stab="${k}">${l}</button>`).join("")}</div>
+    <div id="stab"></div></div>`;
+  const zeigen = () => {
+    ed.querySelectorAll("[data-stab]").forEach(b => b.classList.toggle("on", b.dataset.stab === STAB));
+    const el = $("#stab");
+    if (STAB === "interview") return interviewPanel(el, sid, session);
+    if (STAB === "freitext") return freitextPanel(el, x);
+    if (STAB === "yaml") {
+      el.innerHTML = `<p class="small muted">Rohdatei ${esc(x.id)}.yaml – nur für Experten.</p><textarea class="code" id="y">${esc(x.yaml)}</textarea>
+        <div class="row" style="margin-top:8px"><button class="small primary" id="svY">Speichern</button></div><div id="sbox"></div>`;
+      $("#svY").onclick = async () => { try { const r = await api("/api/daten/stationen", {method: "PUT", body: {yaml: $("#y").value, alte_id: x.id}}); await nachSpeichern(r.id); auswahl(r.id); } catch (e) { alertBox($("#sbox"), e.message); } };
+      return;
+    }
+    const v = x.vollstaendigkeit;
+    el.innerHTML = v ? `<div class="vbox ${v.stufe}">${ring(v, true)}<div style="flex:1"><b>${STUFE[v.stufe]}</b>${v.hinweis ? ` <span class="small muted">· ${esc(v.hinweis)}</span>` : ""}
+        ${v.fehlt.length ? `<div class="small" style="margin-top:3px">Fehlt noch: ${v.fehlt.map(esc).join(" · ")}</div>` : `<div class="small muted">Alles Wichtige ist da.</div>`}</div>
+        ${v.stufe !== "gut" ? '<button class="small primary" data-luecken>Lücken per Befragung füllen</button>' : ""}</div>${dokZuStation(sid)}<div id="karte"></div>` : `${dokZuStation(sid)}<div id="karte"></div>`;
+    const lb = el.querySelector("[data-luecken]");
+    if (lb) lb.onclick = () => { STAB = "interview"; zeigen(); };
+    stationKarte($("#karte", el), {obj: x.obj, vorher: x.obj, altId: x.id, onGespeichert: async id => { await nachSpeichern(id); if (id !== sid) auswahl(id); }});
+  };
+  ed.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { session = null; STAB = b.dataset.stab; zeigen(); });
+  zeigen();
+}
+
+function freitextPanel(el, x) {
+  el.innerHTML = `<p class="small muted">Erzähl oder diktiere, was du ${x ? "dort" : "in der neuen Station"} gemacht hast. Claude macht daraus Fakten; du prüfst den Vorschlag vor dem Speichern.</p>
+    <textarea id="frei" data-mic placeholder="z. B. „Ich habe ein Planungstool mit pandas gebaut, es hat die Planung von 2 Stunden auf 20 Minuten verkürzt …“"></textarea>
+    <div class="row" style="margin-top:8px"><button id="erg">Strukturieren</button></div><div id="gbox"></div><div id="gkarte"></div>`;
+  mikrofone(el);
+  $("#erg").onclick = async () => {
+    if (MIC_AKTIV) await MIC_AKTIV();
+    if (!$("#frei").value.trim()) return;
+    $("#erg").disabled = true;
+    try {
+      const {job} = await api("/api/daten/ergaenzen", {method: "POST", body: {text: $("#frei").value, station_id: x ? x.id : null}});
+      const r = await warte(job, $("#gbox"));
+      $("#gbox").innerHTML = r.rueckfragen?.length ? `<div class="card"><b class="small">Noch offen für einen starken Lebenslauf:</b>${r.rueckfragen.map(q => `<div class="small">• ${esc(q)}</div>`).join("")}</div>` : "";
+      stationKarte($("#gkarte"), {obj: r.station, vorher: r.vorher, altId: r.vorher ? r.vorher.id : null,
+        kopf: `<div class="okmsg" style="margin:10px 0">Vorschlag: ${esc(r.zusammenfassung)}</div>`,
+        onGespeichert: async id => { await nachSpeichern(); if (!x) auswahl(id); }});
+    } catch (e) { alertBox($("#gbox"), e.message); }
+    $("#erg").disabled = false;
+  };
+}
+
+function neueStation(ed) {
+  ed.innerHTML = `<div class="panel"><h2 style="margin:0">Neue Station</h2>
+    <div class="tabs" style="margin-top:12px"><button data-n="interview">Befragung</button><button data-n="freitext">Freitext</button><button data-n="formular">Formular</button></div><div id="nbox"></div></div>`;
+  let modus = "interview";
+  const zeigen = () => {
+    ed.querySelectorAll("[data-n]").forEach(b => b.classList.toggle("on", b.dataset.n === modus));
+    const el = $("#nbox");
+    if (modus === "interview") return interviewPanel(el, "__neu");
+    if (modus === "freitext") return freitextPanel(el, null);
+    const leer = {id: "", aktiv: true, kategorie: "arbeit", titel: {de: "", en: ""}, untertitel: {de: "", en: ""}, start: "", ende: "", fakten: []};
+    stationKarte(el, {obj: leer, formular: true, onGespeichert: async id => { await nachSpeichern(id); auswahl(id); }});
+  };
+  ed.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { modus = b.dataset.n; zeigen(); });
+  zeigen();
+}
+
+function personEditor(ed) {
+  ed.innerHTML = `<div class="panel"><h2>Stammdaten &amp; Kenntnis-Inventar</h2><p class="muted small">Nur Kenntnisse aus dieser Liste dürfen in den Lebenslauf.</p>
+    <textarea class="code" id="y">${esc(DATEN.person)}</textarea><div class="row" style="margin-top:10px"><button class="primary" id="sv">Speichern</button></div><div id="sbox"></div></div>`;
+  $("#sv").onclick = async () => { try { await api("/api/daten/person", {method: "PUT", body: {text: $("#y").value}}); $("#sbox").innerHTML = '<div class="okmsg">Gespeichert.</div>'; await datenLaden(); } catch (e) { alertBox($("#sbox"), e.message); } };
+}
+
+// ------------------------------------------------------------------ Interview (eingebettet)
+async function interviewPanel(el, stationKey, session = null) {
+  el.innerHTML = '<div class="small muted">lädt …</div>';
+  const s = session || await api(`/api/interviews/fuer?station=${encodeURIComponent(stationKey)}`);
+  if (el.isConnected) interviewRendern(el, s);
+}
+
+let ENTWURF_TIMER = null;
+function entwurfSpeichern(key, text) {
+  if (text.trim()) ENTW[key] = text; else delete ENTW[key];
+  clearTimeout(ENTWURF_TIMER);
+  ENTWURF_TIMER = setTimeout(() => { api("/api/interviews/entwurf", {method: "PUT", body: {key, text}}).catch(() => {}); seitenleiste(); }, 700);
+}
+
+function interviewRendern(el, s, denkt = false) {
+  const offen = s.verlauf[s.verlauf.length - 1];
+  const beantwortet = s.verlauf.filter(v => v.antwort).length;
+  const key = entwurfKey(s);
+  const stationKey = s.modus === "station" ? s.station : s.modus === "entdecken" ? "__entdecken" : "__neu";
+  let chat = "";
+  s.verlauf.forEach((v, i) => {
+    if (i === s.verlauf.length - 1 && denkt) return;
+    chat += `<div class="bub q"><div class="meta">${esc(ART[v.art] || v.art)}${v.thema ? " · " + esc(v.thema) : ""}${v.begruendung && v.art === "vertiefung" ? " · " + esc(v.begruendung) : ""}</div>${esc(v.frage)}</div>`;
+    if (v.uebersprungen) chat += `<div class="bub a skip">übersprungen</div>`;
+    else if (v.antwort) chat += `<div class="bub a" data-i="${i}">${esc(v.antwort)}${s.id ? `<span class="edit" data-edit="${i}">bearbeiten</span>` : ""}</div>`;
+  });
+  if (denkt) chat += `<div class="typing">Claude überlegt die nächste Frage …</div>`;
+  const kopf = s.id
+    ? `<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${esc(s.titel)}</b>
+        <span class="row small muted" style="gap:10px">${beantwortet} Antworten · ${s.fertig ? "vollständig ✓" : `ca. ${s.fortschritt || 0} %`}
+        ${s.modus !== "neu" ? '<button class="small ghost" data-ivneu>Neue Befragung</button>' : ""}
+        <button class="small ghost" data-ivweg style="color:var(--bad)">Löschen</button></span></div>
+      <div class="bar" style="margin-bottom:14px"><div style="width:${s.fertig ? 100 : (s.fortschritt || 0)}%"></div></div>`
+    : `<div class="small muted" style="margin-bottom:10px">Neue Befragung – sie wird erst gespeichert, wenn du die erste Antwort abschickst. Unabgeschickter Text bleibt als Entwurf erhalten.</div>`;
+  el.innerHTML = `${kopf}
+    <div class="chat" id="chat">${chat}</div>
+    ${s.fertig && !denkt ? `<div class="okmsg">Claude hat keine wichtigen Fragen mehr. Du kannst trotzdem weiter antworten – oder jetzt auswerten.</div>` : ""}
+    <div style="margin-top:12px"><textarea id="antwort" data-mic placeholder="Antwort tippen oder über das Mikrofon diktieren … (⌘+Enter zum Senden)" ${denkt ? "disabled" : ""}></textarea></div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="senden" ${denkt ? "disabled" : ""}>Antworten</button>
+      <button class="ghost" id="skip" ${denkt ? "disabled" : ""}>Überspringen</button>
+      <span style="flex:1"></span>
+      <button id="auswerten" ${denkt || !beantwortet || !s.id ? "disabled" : ""}>Auswerten &amp; übernehmen</button>
+    </div>
+    <div id="ivBox"></div><div id="ivErgebnis"></div>`;
+  mikrofone(el);
+  const chatEl = $("#chat", el); chatEl.scrollTop = chatEl.scrollHeight;
+  const ta = $("#antwort", el);
+  if (!denkt) { ta.value = ENTW[key] || ""; ta.focus({preventScroll: true}); }
+  ta.oninput = () => entwurfSpeichern(key, ta.value);
+  const wb = el.querySelector("[data-ivweg]");
+  if (wb) wb.onclick = async () => {
+    if (!confirm("Diese Befragung löschen? (Sie wird in den Papierkorb-Ordner verschoben.)")) return;
+    await api("/api/interviews/" + s.id, {method: "DELETE"});
+    await datenLaden(); seitenleiste();
+    if (String(SEL).startsWith("iv:")) auswahl(""); else interviewRendern(el, await api(`/api/interviews/fuer?station=${encodeURIComponent(stationKey)}`));
+  };
+  const nb = el.querySelector("[data-ivneu]");
+  if (nb) nb.onclick = async () => interviewRendern(el, await api(`/api/interviews/fuer?station=${encodeURIComponent(stationKey)}&neu=true`));
+
+  const senden = async (ueberspringen) => {
+    if (MIC_AKTIV) await MIC_AKTIV();
+    const antwort = ta.value;
+    if (!ueberspringen && !antwort.trim()) return;
+    offen.antwort = ueberspringen ? null : antwort.trim();
+    if (ueberspringen) offen.uebersprungen = true;
+    s.verlauf.push({frage: "", art: "", thema: ""});
+    interviewRendern(el, s, true);
+    try {
+      const {job} = s.id
+        ? await api(`/api/interviews/${s.id}/antwort`, {method: "POST", body: {antwort, ueberspringen}})
+        : await api("/api/interviews", {method: "POST", body: {station_id: stationKey, antwort, ueberspringen}});
+      const neu = await warte(job, document.createElement("div"));
+      entwurfSpeichern(key, "");
+      clearTimeout(ENTWURF_TIMER); await api("/api/interviews/entwurf", {method: "PUT", body: {key, text: ""}}).catch(() => {});
+      IVLISTE = await api("/api/interviews"); seitenleiste();
+      if (el.isConnected) interviewRendern(el, neu);
+    } catch (e) {
+      // Antwort ist serverseitig gesichert, bevor Claude gefragt wird – Stand neu laden
+      const frisch = s.id ? await api("/api/interviews/" + s.id) : await api(`/api/interviews/fuer?station=${encodeURIComponent(stationKey)}`);
+      if (frisch.id && frisch.verlauf.some(v => v.antwort === antwort.trim())) { entwurfSpeichern(key, ""); }
+      IVLISTE = await api("/api/interviews"); seitenleiste();
+      if (el.isConnected) { interviewRendern(el, frisch); alertBox($("#ivBox", el), e.message); }
+    }
+  };
+  $("#senden", el).onclick = () => senden(false);
+  $("#skip", el).onclick = () => senden(true);
+  ta.onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); senden(false); } };
+  el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.edit, bub = el.querySelector(`.bub.a[data-i="${i}"]`);
+    bub.innerHTML = `<textarea data-mic style="min-height:70px;background:#fff">${esc(s.verlauf[i].antwort)}</textarea><div class="row" style="margin-top:6px"><button class="small primary">Speichern</button><button class="small ghost">Abbrechen</button></div>`;
+    mikrofone(bub);
+    const [ok, ab] = bub.querySelectorAll("button:not(.mic):not(.miclang)");
+    ab.onclick = () => interviewRendern(el, s);
+    ok.onclick = async () => { try { interviewRendern(el, await api(`/api/interviews/${s.id}/korrektur`, {method: "POST", body: {index: i, antwort: $("textarea", bub).value}})); } catch (e) { alert(e.message); } };
+  });
+  $("#auswerten", el).onclick = async () => {
+    $("#auswerten", el).disabled = true;
+    try {
+      const {job} = await api(`/api/interviews/${s.id}/auswerten`, {method: "POST"});
+      IVLISTE = await api("/api/interviews"); seitenleiste();
+      const box = $("#ivBox", el);
+      const hinweis = document.createElement("div");
+      box.innerHTML = ""; box.appendChild(hinweis);
+      box.insertAdjacentHTML("beforeend", '<div class="small muted" style="margin-top:6px">Läuft im Hintergrund – du kannst währenddessen andere Befragungen führen. Der Vorschlag wartet hier auf dich (in der Seitenleiste mit „läuft“ markiert).</div>');
+      const r = await warte(job, hinweis);
+      IVLISTE = await api("/api/interviews"); seitenleiste();
+      if (!el.isConnected) return;  // inzwischen woanders – Vorschlag ist gespeichert und erscheint beim nächsten Öffnen
+      box.innerHTML = "";
+      s.auswertung = r; s.offene_punkte = r.rueckfragen; s.uebernommen = false;
+      auswertungRendern(s, r, true, $("#ivErgebnis", el));
+    } catch (e) { if (el.isConnected) alertBox($("#ivBox", el), e.message); IVLISTE = await api("/api/interviews"); seitenleiste(); }
+    if (el.isConnected) $("#auswerten", el).disabled = false;
+  };
+  if (s.laeuft && !denkt) {  // Auswertung läuft noch (z. B. aus einem anderen Interview gestartet)
+    $("#auswerten", el).disabled = true;
+    $("#ivBox", el).innerHTML = '<div class="progress"><div class="cur">› Auswertung läuft im Hintergrund …</div></div>';
+    const pruefen = async () => {
+      if (!el.isConnected) return;
+      const frisch = await api("/api/interviews/" + s.id).catch(() => null);
+      if (frisch && !frisch.laeuft) { IVLISTE = await api("/api/interviews"); seitenleiste(); if (el.isConnected) interviewRendern(el, frisch); }
+      else setTimeout(pruefen, 3000);
+    };
+    setTimeout(pruefen, 3000);
+  } else if (s.auswertung && !s.uebernommen && !denkt) auswertungRendern(s, s.auswertung, false, $("#ivErgebnis", el));
+}
+
+function auswertungRendern(s, r, scrollen = true, ziel = null) {
+  const el = ziel || $("#ivErgebnis");
+  if (!el) return;
+  const alleBtn = `<button class="primary" data-alle>Alle speichern</button>`;
+  el.innerHTML = `<div class="card" style="border-color:var(--accent);margin-top:16px">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Vorschlag für die Datenbank</h3>${alleBtn}</div>
+    <p class="small muted">Prüfen, bei Bedarf bearbeiten oder per „Mit Claude ändern“ anpassen – dann einzeln oder alle auf einmal speichern.</p>
+    ${r.stationen.length ? "" : '<div class="small muted">Keine Änderungen an Stationen.</div>'}
+    ${r.stationen.map((x, i) => `<div class="card" data-si="${i}"></div>`).join("")}
+    ${r.kenntnisse_neu.length ? `<div class="card"><b class="small">Neue Kenntnisse fürs Inventar</b>
+      ${r.kenntnisse_neu.map((k, i) => `<label class="row" style="margin:6px 0;color:var(--ink)"><input type="checkbox" data-k="${i}" checked> ${esc(k.name)} <span class="chip">${esc(k.niveau)}</span> <span class="small muted">${esc(k.kategorie)}${k.details ? " – " + esc(k.details) : ""}</span></label>`).join("")}
+      <div class="row"><button class="small" id="kSave">Ausgewählte hinzufügen</button><span class="small" id="kMsg"></span></div></div>` : ""}
+    ${r.rueckfragen.length ? `<div class="card"><b class="small">Noch offen für einen starken Lebenslauf</b>${r.rueckfragen.map(q => `<div class="small">• ${esc(q)}</div>`).join("")}
+      <div class="small muted" style="margin-top:6px">Einfach oben weiter antworten – Claude greift diese Punkte als Nächstes auf.</div></div>` : ""}
+    ${r.stationen.length + r.kenntnisse_neu.length > 1 ? `<div class="row" style="justify-content:flex-end">${alleBtn}</div>` : ""}
+    <div id="alleMsg"></div>
+  </div>`;
+  const markieren = async () => { await api(`/api/interviews/${s.id}/uebernommen`, {method: "POST"}).catch(() => {}); await datenLaden(); seitenleiste(); };
+  const karten = r.stationen.map((x, i) => stationKarte(el.querySelector(`[data-si="${i}"]`), {
+    obj: x.station, vorher: x.vorher, altId: x.vorher ? x.vorher.id : null, basis: x.vorher,
+    kopf: `<div class="row" style="margin-bottom:8px"><span class="chip ${x.neu ? "ok" : "mid"}">${x.neu ? "neue Station" : "Ergänzung"}</span><span class="small muted">${esc(x.zusammenfassung)}</span></div>`,
+    onGespeichert: markieren,
+  }));
+  let kenntnisseGespeichert = !r.kenntnisse_neu.length;
+  const kenntnisseSpeichern = async () => {
+    if (kenntnisseGespeichert) return true;
+    const auswahl = [...el.querySelectorAll("[data-k]")].filter(c => c.checked).map(c => r.kenntnisse_neu[+c.dataset.k]);
+    try {
+      const res = await api("/api/daten/kenntnisse", {method: "POST", body: {kenntnisse: auswahl}});
+      $("#kMsg", el).innerHTML = `<span style="color:var(--accent-ink)">✓ ${res.hinzugefuegt.length ? esc(res.hinzugefuegt.join(", ")) : "nichts Neues"}</span>`;
+      $("#kSave", el).disabled = true; kenntnisseGespeichert = true; return true;
+    } catch (e) { $("#kMsg", el).textContent = e.message; return false; }
+  };
+  const ks = $("#kSave", el); if (ks) ks.onclick = kenntnisseSpeichern;
+  el.querySelectorAll("[data-alle]").forEach(b => b.onclick = async () => {
+    el.querySelectorAll("[data-alle]").forEach(x => x.disabled = true);
+    let ok = true;
+    for (const k of karten) ok = (await k.speichern()) && ok;
+    ok = (await kenntnisseSpeichern()) && ok;
+    if (ok) { await markieren(); $("#alleMsg", el).innerHTML = '<div class="okmsg">Alles gespeichert.</div>'; }
+    else { $("#alleMsg", el).innerHTML = '<div class="err">Nicht alles gespeichert – Details an den einzelnen Karten.</div>'; el.querySelectorAll("[data-alle]").forEach(x => x.disabled = false); }
+  });
+  if (scrollen) el.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+// ------------------------------------------------------------------ Markdown (klein, ohne Bibliothek)
+function md(text) {
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<i>$2</i>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const zeilen = String(text || "").split("\n"); let html = "", liste = null, tabelle = [];
+  const flush = () => {
+    if (liste) { html += `</${liste}>`; liste = null; }
+    if (tabelle.length) {
+      const rows = tabelle.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r)).map(r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim()));
+      html += "<table>" + rows.map((r, i) => "<tr>" + r.map(c => i === 0 ? `<th>${inline(c)}</th>` : `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</table>";
+      tabelle = [];
+    }
+  };
+  for (const z of zeilen) {
+    let m;
+    if (/^\s*\|.*\|\s*$/.test(z)) { if (liste) { html += `</${liste}>`; liste = null; } tabelle.push(z); continue; }
+    if (tabelle.length) flush();
+    if ((m = z.match(/^(#{1,4})\s+(.*)/))) { flush(); html += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; }
+    else if ((m = z.match(/^\s*[-*•]\s+(.*)/))) { if (liste !== "ul") { flush(); html += "<ul>"; liste = "ul"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = z.match(/^\s*\d+[.)]\s+(.*)/))) { if (liste !== "ol") { flush(); html += "<ol>"; liste = "ol"; } html += `<li>${inline(m[1])}</li>`; }
+    else if (!z.trim()) flush();
+    else { if (liste) flush(); html += `<p>${inline(z)}</p>`; }
+  }
+  flush();
+  return html;
+}
+
+// ------------------------------------------------------------------ Dokumente (im Reiter „Daten“)
+const DOKART = {arbeitszeugnis: "Arbeitszeugnis", praktikumszeugnis: "Praktikumszeugnis", zwischenzeugnis: "Zwischenzeugnis",
+  notenspiegel: "Notenspiegel", hochschulzeugnis: "Hochschulzeugnis", schulzeugnis: "Schulzeugnis", zertifikat: "Zertifikat",
+  sprachzertifikat: "Sprachzertifikat", empfehlungsschreiben: "Empfehlungsschreiben", teilnahmebestaetigung: "Teilnahmebestätigung",
+  lebenslauf: "Lebenslauf", sonstiges: "Sonstiges"};
+let DOK_TIMER = null, DOK_NUR = null;
+const stTitel = sid => DATEN?.stationen.find(x => x.id === sid)?.titel || sid;
+
+function dokZuStation(sid) {
+  const ds = DOKLISTE.filter(d => (d.stationen || []).includes(sid));
+  return ds.length ? `<div class="card" style="margin:0 0 14px"><b class="small">Dokumente zu dieser Station</b>
+    ${ds.map(d => `<div class="row small" style="margin-top:6px;gap:8px"><span class="chip">${esc(DOKART[d.art] || d.art || "")}</span>
+      <a href="#" onclick="auswahl('dok:${esc(d.id)}');return false">${esc(d.titel || d.dateiname)}</a>${d.zuordnung_bestaetigt ? "" : '<span class="small muted">(Vorschlag)</span>'}</div>`).join("")}</div>` : "";
+}
+
+function dokumentePanel(ed, nur = null) {
+  DOK_NUR = nur;
+  ed.innerHTML = `<div class="panel">
+    ${nur ? "" : `<h2>Dokumente</h2>
+    <p class="muted small">Zeugnisse, Zertifikate, Notenspiegel … hinzufügen. Claude liest jedes Dokument (auch Scans), schlägt vor, zu welcher Station es gehört (z. B. Abizeugnis → Gymnasium), vergibt Tags und legt den Inhalt als Text ab. Markierte Dokumente werden für die Bewerbungsmappe vorgeschlagen.</p>
+    <div class="drop" id="drop">Dateien hierher ziehen oder <u>klicken</u> · PDF, Word, Bilder, Text</div>`}
+    <input type="file" id="datei" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.txt,.md" class="hidden">
+    <div id="upbox"></div>
+    <div id="dliste" style="margin-top:${nur ? 0 : 16}px"></div></div>`;
+  const drop = $("#drop"), inp = $("#datei");
+  if (drop) {
+    drop.onclick = () => inp.click();
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+    drop.ondragleave = () => drop.classList.remove("over");
+    drop.ondrop = e => { e.preventDefault(); e.stopPropagation(); drop.classList.remove("over"); hochladen(e.dataTransfer.files); };
+  }
+  inp.onchange = () => hochladen(inp.files);
+  dokListe();
+}
+
+async function hochladen(dateien) {
+  if (!dateien?.length) return;
+  const fd = new FormData(); [...dateien].forEach(d => fd.append("dateien", d));
+  const box = $("#upbox");
+  if (box) box.innerHTML = `<div class="progress"><div class="cur">› ${dateien.length} Datei(en) werden hochgeladen …</div></div>`;
+  try {
+    const r = await fetch("/api/dokumente", {method: "POST", body: fd}); const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || r.statusText);
+    const fehler = d.filter(x => x.fehler);
+    if ($("#upbox")) $("#upbox").innerHTML = fehler.length ? `<div class="err">${fehler.map(x => esc(x.dateiname + ": " + x.fehler)).join("\n")}</div>`
+      : `<div class="okmsg">Hochgeladen – Claude liest die Dokumente und schlägt gleich eine Zuordnung vor.</div>`;
+  } catch (e) { if ($("#upbox")) alertBox($("#upbox"), e.message); }
+  if ($("#datei")) $("#datei").value = "";
+  dokListe();
+}
+
+async function dokListe() {
+  clearTimeout(DOK_TIMER);
+  const el = $("#dliste"); if (!el) return;
+  const alt = JSON.stringify(DOKLISTE.map(d => [d.id, d.status, d.zuordnung_bestaetigt]));
+  DOKLISTE = await api("/api/dokumente");
+  if (JSON.stringify(DOKLISTE.map(d => [d.id, d.status, d.zuordnung_bestaetigt])) !== alt) seitenleiste();
+  if (!el.isConnected) return;
+  const liste = DOK_NUR ? DOKLISTE.filter(m => m.id === DOK_NUR) : DOKLISTE;
+  const offen = new Set([...el.querySelectorAll("[data-did] .md-wrap:not(.hidden)")].map(x => x.closest("[data-did]").dataset.did));
+  el.innerHTML = liste.length ? liste.map(m => dokKarte(m)).join("") : `<div class="empty">${DOK_NUR ? "Dokument nicht gefunden." : "Noch keine Dokumente."}</div>`;
+  el.querySelectorAll("[data-did]").forEach(k => dokAktionen(k, liste.find(m => m.id === k.dataset.did), offen.has(k.dataset.did) || !!DOK_NUR));
+  if (DOKLISTE.some(m => ["wartet", "laeuft"].includes(m.status)) && location.hash.startsWith("#daten")) DOK_TIMER = setTimeout(dokListe, 2500);
+}
+
+function dokKarte(m) {
+  if (m.status !== "analysiert") {
+    return `<div class="card" data-did="${esc(m.id)}"><div class="row"><b>${esc(m.dateiname)}</b>
+      ${m.status === "fehler" ? `<span class="chip bad">Fehler</span></div><div class="err">${esc(m.fehler || "")}</div><div class="row" style="margin-top:8px"><button class="small" data-a="neu">Erneut analysieren</button><button class="small ghost" data-a="del">Löschen</button></div>`
+        : `<span class="chip mid">Claude liest …</span></div>`}</div>`;
+  }
+  const faktenOffen = (m.neue_fakten || []).map((f, i) => ({...f, i})).filter(f => !f.uebernommen);
+  const vorschlag = (m.stationen || []).length && !m.zuordnung_bestaetigt;
+  return `<div class="card" data-did="${esc(m.id)}">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div class="row" style="gap:8px"><span class="chip">${esc(DOKART[m.art] || m.art || "")}</span><b style="font-size:16px">${esc(m.titel)}</b></div>
+        <div class="small muted" style="margin-top:3px">${esc([m.aussteller, m.datum].filter(Boolean).join(" · "))} · ${esc(m.dateiname)}</div></div>
+      <label class="row small" style="margin:0;color:var(--ink);gap:6px;white-space:nowrap"><input type="checkbox" data-a="mappe" ${m.fuer_mappe ? "checked" : ""}> Für Bewerbungsmappe vorschlagen</label>
+    </div>
+    ${vorschlag ? `<div class="vbox mittel" style="margin:10px 0 4px;padding:10px 12px"><div style="flex:1"><b class="small">Zuordnungsvorschlag:</b>
+        ${m.stationen.map(t => `<span class="chip ok">${esc(stTitel(t))}</span>`).join(" ")}</div>
+        <button class="small primary" data-a="zuok">Bestätigen</button><button class="small ghost" data-a="edit">Ändern</button></div>`
+      : (m.stationen || []).length ? `<div class="small" style="margin-top:8px">Gehört zu: ${m.stationen.map(t => `<a href="#" class="chip ok" style="text-decoration:none" data-st="${esc(t)}">${esc(stTitel(t))}</a>`).join(" ")}</div>`
+      : `<div class="small muted" style="margin-top:8px">Keiner Station zugeordnet. <a href="#" data-a2="edit">zuordnen</a></div>`}
+    <p class="small" style="margin:8px 0 6px">${esc(m.beschreibung)}</p>
+    ${m.zeugnis_bewertung ? `<div class="bewertung"><b>Zeugnissprache:</b> ${esc(m.zeugnis_bewertung)}</div>` : ""}
+    <div class="tags" style="margin-top:8px">${(m.tags || []).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+    ${faktenOffen.length ? `<div class="card" style="background:var(--bg)"><b class="small">Steht im Dokument, fehlt aber in deinen Daten:</b>
+      ${faktenOffen.map(f => `<div class="row small" style="margin-top:6px"><span style="flex:1">• ${esc(f.text)} <span class="muted">(${esc(stTitel(f.station))})</span></span><button class="small ghost" data-fakt="${f.i}">übernehmen</button></div>`).join("")}</div>` : ""}
+    <div class="edit-wrap hidden"></div>
+    <div class="md-wrap hidden"><div class="md" style="margin-top:10px"></div></div>
+    <div class="row" style="margin-top:10px">
+      <button class="small ghost" data-a="inhalt">Inhalt anzeigen</button>
+      <a href="/dokumente/${esc(m.id)}/original" target="_blank"><button class="small ghost">Original öffnen</button></a>
+      ${vorschlag ? "" : '<button class="small ghost" data-a="edit">Bearbeiten</button>'}
+      <span style="flex:1"></span>
+      <button class="small ghost" data-a="neu">Neu analysieren</button>
+      <button class="small ghost" data-a="del" style="color:var(--bad)">Löschen</button>
+    </div><div data-msg></div></div>`;
+}
+
+function dokAktionen(k, m, inhaltOffen) {
+  const did = m.id, a = x => k.querySelector(`[data-a="${x}"]`);
+  const zeigeInhalt = async () => {
+    const w = k.querySelector(".md-wrap"); w.classList.toggle("hidden");
+    if (!w.classList.contains("hidden")) { const d = await api("/api/dokumente/" + did); $(".md", w).innerHTML = md(d.markdown) || "<i>leer</i>"; }
+  };
+  if (a("inhalt")) { a("inhalt").onclick = zeigeInhalt; if (inhaltOffen) zeigeInhalt(); }
+  if (a("mappe")) a("mappe").onchange = e => api("/api/dokumente/" + did, {method: "PUT", body: {fuer_mappe: e.target.checked}});
+  if (a("zuok")) a("zuok").onclick = async () => { await api("/api/dokumente/" + did, {method: "PUT", body: {zuordnung_bestaetigt: true}}); await datenLaden(); seitenleiste(); dokListe(); };
+  k.querySelectorAll("[data-st]").forEach(x => x.onclick = e => { e.preventDefault(); auswahl(x.dataset.st); });
+  if (a("del")) a("del").onclick = async () => { if (!confirm(`„${m.titel || m.dateiname}“ löschen?`)) return; await api("/api/dokumente/" + did, {method: "DELETE"}); if (DOK_NUR) auswahl("dokumente"); else dokListe(); };
+  if (a("neu")) a("neu").onclick = async () => { await api(`/api/dokumente/${did}/analysieren`, {method: "POST"}); setTimeout(dokListe, 400); };
+  k.querySelectorAll("[data-fakt]").forEach(b => b.onclick = async () => {
+    const f = m.neue_fakten[+b.dataset.fakt];
+    try { await api(`/api/dokumente/${did}/fakt`, {method: "POST", body: {station: f.station, text: f.text, index: +b.dataset.fakt}}); b.replaceWith(Object.assign(document.createElement("span"), {className: "small", style: "color:var(--accent-ink)", textContent: "✓ übernommen"})); }
+    catch (e) { alert(e.message); }
+  });
+  const bearbeiten = () => {
+    const w = k.querySelector(".edit-wrap"); w.classList.toggle("hidden");
+    if (w.classList.contains("hidden")) return;
+    const gewaehlt = new Set(m.stationen || []);
+    w.innerHTML = `<div class="form card" style="background:var(--bg)"><div class="grid-f">
+        <label>Titel<input type="text" data-e="titel"></label>
+        <label>Englischer Titel (Anlagenzeile)<input type="text" data-e="titel_en" placeholder="leer = automatisch, z. B. Transcript of Records"></label>
+        <label>Art<select data-e="art">${Object.entries(DOKART).map(([x, y]) => `<option value="${x}">${y}</option>`).join("")}</select></label>
+        <label>Aussteller<input type="text" data-e="aussteller"></label><label>Datum<input type="text" data-e="datum"></label>
+        <label>Tags (mit Komma)<input type="text" data-e="tags"></label></div>
+        <label>Gehört zu Station(en)</label>
+        <div style="max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff">
+          ${DATEN.stationen.map(x => `<label class="row chk" style="margin:4px 0"><input type="checkbox" data-zst="${esc(x.id)}" ${gewaehlt.has(x.id) ? "checked" : ""}> ${esc(x.titel)} <span class="small muted">${esc([x.obj.organisation, zeitraum(x.obj)].filter(Boolean).join(" · "))}</span></label>`).join("")}</div>
+        <label>Beschreibung<textarea data-e="beschreibung" style="min-height:60px"></textarea></label>
+        <div class="row" style="margin-top:8px"><button class="small primary" data-e-save>Speichern</button></div></div>`;
+    w.querySelectorAll("[data-e]").forEach(i => { const v = m[i.dataset.e]; i.value = Array.isArray(v) ? v.join(", ") : (v || ""); });
+    $("[data-e-save]", w).onclick = async () => {
+      const werte = {}; w.querySelectorAll("[data-e]").forEach(i => werte[i.dataset.e] = i.dataset.e === "tags" ? i.value.split(",").map(x => x.trim()).filter(Boolean) : i.value.trim());
+      werte.stationen = [...w.querySelectorAll("[data-zst]")].filter(c => c.checked).map(c => c.dataset.zst);
+      werte.zuordnung_bestaetigt = true;
+      await api("/api/dokumente/" + did, {method: "PUT", body: werte}); await datenLaden(); seitenleiste(); dokListe();
+    };
+  };
+  k.querySelectorAll('[data-a="edit"]').forEach(b => b.onclick = bearbeiten);
+  const z2 = k.querySelector('[data-a2="edit"]'); if (z2) z2.onclick = e => { e.preventDefault(); bearbeiten(); };
+}
+
+// ------------------------------------------------------------------ Zusammenfassungen (Gruppen ähnlicher Stationen)
+function gruppenEditor(ed) {
+  let liste = Object.values(GRUPPEN).map(g => JSON.parse(JSON.stringify(g)));
+  const zeichnen = () => {
+    ed.innerHTML = `<div class="panel"><h2>Zusammenfassungen</h2>
+      <p class="small muted">Ähnliche Stationen, die im Lebenslauf zu <b>einem</b> Eintrag zusammengefasst werden dürfen – z. B. zwei Kellnerjobs → „Kellner in verschiedenen Restaurants“. Claude entscheidet je Stelle, ob die Zusammenfassung oder die Einzelstationen besser passen. Zeitraum und Arbeitgeber werden automatisch aus den Stationen gebildet.</p>
+      ${liste.map((g, i) => `<div class="card" data-g="${i}">
+        <div class="grid-f"><label>Titel (Deutsch)<input type="text" data-k="de" value="${esc(g.titel?.de || "")}" placeholder="Kellner in verschiedenen Restaurants"></label>
+          <label>Titel (Englisch)<input type="text" data-k="en" value="${esc(g.titel?.en || "")}" placeholder="Waiter at various restaurants"></label></div>
+        <label>Stationen (mindestens zwei)</label>
+        <div style="max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px">
+          ${DATEN.stationen.map(x => `<label class="row chk" style="margin:4px 0"><input type="checkbox" data-m="${esc(x.id)}" ${(g.stationen || []).includes(x.id) ? "checked" : ""}> ${esc(x.titel)} <span class="small muted">${esc([x.obj.organisation, zeitraum(x.obj)].filter(Boolean).join(" · "))}</span></label>`).join("")}</div>
+        <div class="row" style="margin-top:8px"><span class="small muted">ID: ${esc(g.id || "(wird automatisch vergeben)")}</span><span style="flex:1"></span><button class="small ghost" data-weg style="color:var(--bad)">Entfernen</button></div></div>`).join("") || '<div class="small muted">Noch keine Zusammenfassungen.</div>'}
+      <div class="row" style="margin-top:12px"><button class="small" id="gNeu">+ Zusammenfassung</button><span style="flex:1"></span><button class="primary" id="gSave">Speichern</button></div><div id="gBox"></div></div>`;
+    const lesen = () => ed.querySelectorAll("[data-g]").forEach(c => {
+      const g = liste[+c.dataset.g];
+      g.titel = {de: $('[data-k="de"]', c).value.trim(), en: $('[data-k="en"]', c).value.trim()};
+      g.stationen = [...c.querySelectorAll("[data-m]")].filter(x => x.checked).map(x => x.dataset.m);
+    });
+    ed.querySelectorAll("[data-weg]").forEach(b => b.onclick = () => { lesen(); liste.splice(+b.closest("[data-g]").dataset.g, 1); zeichnen(); });
+    $("#gNeu").onclick = () => { lesen(); liste.push({id: "", titel: {de: "", en: ""}, stationen: []}); zeichnen(); };
+    $("#gSave").onclick = async () => {
+      lesen();
+      liste.forEach(g => { if (!g.id) g.id = (g.titel.de || g.titel.en || "gruppe").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "gruppe"; });
+      try { GRUPPEN = await api("/api/gruppen", {method: "PUT", body: {gruppen: liste}}); liste = Object.values(GRUPPEN); zeichnen(); $("#gBox").innerHTML = '<div class="okmsg">Gespeichert.</div>'; seitenleiste(); }
+      catch (e) { alertBox($("#gBox"), e.message); }
+    };
+  };
+  zeichnen();
+}
+
+// ------------------------------------------------------------------ Verbrauch
+async function viewVerbrauch() {
+  const d = await api("/api/nutzung?tage=7");
+  const k = n => n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
+  const sum = f => d.summen.reduce((a, x) => a + x[f], 0);
+  const modell = x => `${x.anbieter === "codex" ? "Codex" : "Claude"} · ${x.modell}`;
+  app.innerHTML = `<div class="panel" style="max-width:1100px;margin:0 auto">
+    <h1>Verbrauch (letzte 7 Tage)</h1>
+    <p class="small muted">Tokens von Claude und Codex je Arbeitsschritt. „Neu“ = neu verarbeitete Eingabe, „Cache“ = wiederverwendete Eingabe, „Aus“ = Ausgabe.</p>
+    <div class="row" style="gap:24px;margin:10px 0 16px"><div><b style="font-size:20px">${d.summen.reduce((a, x) => a + x.aufrufe, 0)}</b><div class="small muted">Aufrufe</div></div>
+      <div><b style="font-size:20px">${k(sum("neu"))}</b><div class="small muted">Eingabe neu</div></div>
+      <div><b style="font-size:20px">${k(sum("cache"))}</b><div class="small muted">Eingabe aus Cache</div></div>
+      <div><b style="font-size:20px">${k(sum("aus"))}</b><div class="small muted">Ausgabe</div></div></div>
+    <table><tr><th>Schritt</th><th>Modell</th><th>Aufrufe</th><th>Neu</th><th>Cache</th><th>Aus</th><th>Ø neu/Aufruf</th></tr>
+    ${d.summen.map(x => `<tr><td>${esc(x.schritt)}</td><td><span class="chip ${/opus/.test(x.modell) ? "mid" : ""}">${esc(modell(x))}</span></td><td>${x.aufrufe}</td><td>${k(x.neu)}</td><td>${k(x.cache)}</td><td>${k(x.aus)}</td><td>${k(Math.round(x.neu / x.aufrufe))}</td></tr>`).join("") || '<tr><td colspan="7" class="muted">Noch keine Daten.</td></tr>'}</table>
+    <h3 style="margin-top:20px">Einzelne Aufrufe</h3>
+    <table><tr><th>Zeit</th><th>Schritt</th><th>Modell</th><th>Neu</th><th>Cache</th><th>Aus</th><th>Dauer</th></tr>
+    ${(d.letzte || []).map(x => `<tr><td class="small">${esc((x.zeit || "").replace("T", " ").slice(0, 16))}</td><td>${esc(x.schritt)}</td><td><span class="chip ${/opus/.test(x.modell) ? "mid" : ""}">${esc(modell(x))}</span></td><td>${k(x.neu || 0)}</td><td>${k(x.cache || 0)}</td><td>${k(x.aus || 0)}</td><td>${x.sek ? Math.round(x.sek) + " s" : ""}</td></tr>`).join("") || '<tr><td colspan="7" class="muted">Noch keine Daten.</td></tr>'}</table>
+    <h3 style="margin-top:20px">Claude-Modelle je Aufgabe</h3>
+    <p class="small muted">Änderbar in <code>config.yaml</code> unter <code>modelle</code> (opus · sonnet · haiku).</p>
+    <div class="tags">${Object.entries(d.modelle).map(([r, m]) => `<span class="chip ${/opus/.test(m) ? "mid" : ""}">${esc(r)}: ${esc(m)}</span>`).join("")}</div></div>`;
+}
+
+// ------------------------------------------------------------------ Einstellungen (einstellungen.js)
+$("#einstKnopf").onclick = () => einstellungenOeffnen();
+
+route();
+</script>
+</body>
+</html>

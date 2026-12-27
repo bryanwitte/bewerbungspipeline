@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+bewerbungen/*/
+!bewerbungen/.gitkeep
+.DS_Store
+suche/
+.pytest_cache/
+
+# Persönliche Dateien: bleiben nur lokal, beim ersten Start kommen sie aus muster/
+/daten/
+/vorlage/
+/config.yaml
+/config.yaml.bak*
+*.bak-*
+/.snapshot/
+/HANDOVER.md
+/CLAUDE.md
+/PLAN_STELLENSUCHE.md
+/docs/ux-audit-*/
+/werkzeuge/original_cv.docx
+/warteschlange.txt
+
+# Neue Oberfläche: Abhängigkeiten nur zum Bauen (das Build liegt in cvpipe/static/app)
+/web/node_modules/
