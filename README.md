@@ -31,8 +31,11 @@ Danach in dieser Reihenfolge:
 
 1. **Stammdaten:** Reiter „Daten“ → Person öffnen und Name, E-Mail, Telefon, LinkedIn, Ort, Sprachen und Kenntnisse eintragen (oder direkt `daten/person.yaml`). Name und Kontakt landen automatisch im Kopf von Lebenslauf und Anschreiben.
 2. **Foto:** Ein Bewerbungsfoto im Hochformat als `daten/foto.jpg` ablegen. Ohne Foto bleibt ein grauer Platzhalter, auf Englisch wird das Foto standardmäßig weggelassen (`foto:` in `config.yaml`).
-3. **Stationen:** Unter „Daten“ mit „+ Neue Station“ anfangen und dich von Claude befragen lassen (siehe „Daten pflegen“). Zeugnisse und Notenspiegel unter „+ Dokumente“ hochladen.
-4. **Erste Bewerbung:** Link zu einer Stellenanzeige einfügen, prüfen, anmerken. Was du allgemein korrigierst, merkt sich das Tool unter Einstellungen (Zahnrad oben rechts) → Regeln.
+3. **Motivation und Suchprofil:** Beides fließt ins Anschreiben ein und macht den größten Unterschied zu einem Standardtext.
+   Die Motivation steht in `daten/person.yaml` unter `motivation`, ein bis fünf kurze Punkte in eigenen Worten. Das Suchprofil
+   (Zeitraum, Bereiche, Orte) entsteht im Gespräch mit Claude unter Einstellungen → Profil.
+4. **Stationen:** Unter „Daten“ mit „+ Neue Station“ anfangen und dich von Claude befragen lassen (siehe „Daten pflegen“). Zeugnisse und Notenspiegel unter „+ Dokumente“ hochladen.
+5. **Erste Bewerbung:** Link zu einer Stellenanzeige einfügen, prüfen, anmerken. Was du allgemein korrigierst, merkt sich das Tool unter Einstellungen (Zahnrad oben rechts) → Regeln.
 
 Nichts davon wird committet: `daten/`, `vorlage/`, `config.yaml`, `bewerbungen/` und `suche/` stehen in `.gitignore`.
 
@@ -233,6 +236,11 @@ Das Zahnrad oben rechts öffnet die Einstellungen: Ansicht beim Sichten (Liste o
 Alle Schritte sind einzeln nutzbar, z. B. `pipeline.neue_bewerbung()` oder die Endpunkte unter `/api/...`. Ein Anschreiben-Modul kann `bewerbungen/<id>/stelle.json` (Stellenanalyse) und `v<n>.json` (gewählte Inhalte) direkt wiederverwenden. `cvpipe/llm.py` führt Claude-Aufrufe aus und steuert den Wechsel. `cvpipe/llm_codex.py` passt die Aufrufe an die Codex-CLI an.
 
 Kommandozeile: `.venv/bin/python -m cvpipe neu --url <LINK>` oder `--datei anzeige.txt`.
+
+## Antwort auf Absagen
+
+Im Repo liegt ein Skill für Claude Code. Starte `claude` im Projektordner, füge die Absage ein und schreib „Antwort auf
+Absage“. Claude sucht die passende Bewerbung und schreibt eine kurze Antwort, die um Feedback bittet. Verschickt wird nichts.
 
 ## Sicherheit
 
