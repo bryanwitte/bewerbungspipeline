@@ -2,7 +2,7 @@
 
 Der Hunter-Schlüssel steht in der Umgebungsvariable HUNTER_API_KEY oder in suche/schluessel.yaml (nicht in Git,
 nur für dich lesbar). Er geht nur im Header an Hunter, nie in URLs, Cache-Dateien oder an die Oberfläche.
-Bei Hunter landen Firmendomain und Name der Person (bewusste Entscheidung, siehe README).
+Bei Hunter landen Firmendomain und Name der Person (bewusste Entscheidung, siehe docs/ANLEITUNG.md).
 """
 from __future__ import annotations
 
