@@ -153,9 +153,11 @@ def _neu(station_id: Optional[str]) -> Dict[str, Any]:
                 "Gern ausführlich – ich frage danach gezielt nach."
         thema = "einstieg"
     else:
-        modus, titel = "entdecken", "Was fehlt noch?"
+        modus, titel = "entdecken", "Was fehlt noch?" if st else "Dein Weg bis heute"
         erste = "Lass uns schauen, was in deinem Lebenslauf noch fehlt. Gab es Jobs, Praktika oder Nebenjobs, " \
-                "die bisher nirgends stehen – auch kurze oder fachfremde?"
+                "die bisher nirgends stehen – auch kurze oder fachfremde?" if st else \
+                "Erzähl mir deinen Weg bis heute, einfach drauflos: Schule, Ausbildung oder Studium, Jobs, Projekte, Ehrenamt. " \
+                "Was hast du wann gemacht? Zu allem Wichtigen frage ich danach nach."
         thema = "jobs"
     return {
         "id": None, "modus": modus, "station": station_id if modus == "station" else None, "titel": titel,

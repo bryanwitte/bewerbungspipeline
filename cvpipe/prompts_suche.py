@@ -42,7 +42,7 @@ THEMEN: Dict[str, str] = {
     "sprache": "Arbeitssprache(n)",
     "verguetung": "Untergrenze oder wie wichtig Bezahlung ist",
     "muss_nogo": "Was muss unbedingt passen, was ist ausgeschlossen (z. B. Zeitarbeit, Konzern)?",
-    "ziel": "Was soll die Stelle bringen (Netzwerk, Übernahme, Lernkurve, Referenz)?",
+    "ziel": "Was soll die Stelle konkret bringen (Netzwerk, Übernahme, Referenz)? Persönliche Motivation klärt ein anderes Gespräch, nicht danach fragen.",
 }
 
 PROFIL_SCHEMA: Dict[str, Any] = {

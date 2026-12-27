@@ -20,7 +20,7 @@ def client(tmp_path, monkeypatch):
     """Frischer Stand wie nach dem ersten Start: alles aus muster/."""
     monkeypatch.setattr(db, "ROOT", tmp_path)
     for name, pfad in (("DATEN", "daten"), ("STATIONEN", "daten/stationen"), ("PERSON", "daten/person.yaml"),
-                       ("VORLAGE", "vorlage/vorlage.docx")):
+                       ("VORLAGE", "vorlage/vorlage.docx"), ("BEWERBUNGEN", "bewerbungen"), ("INTERVIEWS", "daten/interviews")):
         monkeypatch.setattr(db, name, tmp_path / pfad)
     db.einrichten()
     monkeypatch.setattr(einrichtung.llm, "claude_pfad", lambda: "/bin/claude")
@@ -44,8 +44,8 @@ def _bild(groesse=(800, 1000), art="PNG") -> bytes:
 
 def test_frischer_stand(client):
     r = client.get("/api/einrichtung").json()
-    assert {p["id"] for p in r["punkte"] if p["erledigt"]} == {"ki", "pdf"}
-    assert {p["id"] for p in r["punkte"] if p["pflicht"]} == {"person", "stationen"}
+    assert [p["id"] for p in r["punkte"]] == ["ki", "person", "stationen", "motivation", "suchprofil", "rundgang"]
+    assert {p["id"] for p in r["punkte"] if p["erledigt"]} == {"ki"}
     assert r["bereit"] is False and r["fertig"] is False
     p = client.get("/api/einrichtung/person").json()
     assert p["name"] == "" and p["sprachen"] == [] and p["motivation"] == []
@@ -55,6 +55,17 @@ def test_alte_platzhalter_zaehlen_nicht_als_angabe(client):
     db.PERSON.write_text("name: Max Mustermann\nemail: max.mustermann@example.com\n", encoding="utf-8")
     assert not _punkte(client)["person"]["erledigt"]
     assert client.get("/api/einrichtung/person").json()["name"] == ""
+
+
+def test_echter_max_mustermann(client):
+    client.put("/api/einrichtung/person", json={**DATEN, "name": "Max Mustermann"})
+    assert _punkte(client)["person"]["erledigt"]
+    assert client.get("/api/einrichtung/person").json()["name"] == "Max Mustermann"
+
+
+def test_pdf_steht_nur_da_wenn_es_fehlt(client, monkeypatch):
+    monkeypatch.setattr(einrichtung.pdf, "motor", lambda: None)
+    assert not _punkte(client)["pdf"]["erledigt"]
 
 
 def test_codex_allein_reicht(client, monkeypatch):
@@ -92,7 +103,7 @@ def test_falsche_stammdaten(client, feld, wert, meldung):
 def test_foto(client):
     assert client.get("/api/einrichtung/foto").status_code == 404
     assert client.post("/api/einrichtung/foto", files={"datei": ("f.png", _bild((3000, 4000)))}).status_code == 200
-    assert _punkte(client)["foto"]["erledigt"]
+    assert client.get("/api/einrichtung").json()["foto"]
     assert max(Image.open(db.DATEN / "foto.jpg").size) == einrichtung.FOTO_MAX_KANTE
     assert client.get("/api/einrichtung/foto").headers["content-type"] == "image/jpeg"
     erstes = (db.DATEN / "foto.jpg").read_bytes()
@@ -114,12 +125,15 @@ def test_motivation_behaelt_ids(client):
     assert _punkte(client)["motivation"]["erledigt"]
 
 
-def test_ueberspringen_nur_freiwilliges(client):
-    assert client.put("/api/einrichtung/ueberspringen", json={"punkt": "stationen"}).status_code == 400
-    client.put("/api/einrichtung/ueberspringen", json={"punkt": "foto"})
-    assert _punkte(client)["foto"]["uebersprungen"]
-    client.put("/api/einrichtung/ueberspringen", json={"punkt": "foto", "an": False})
-    assert not _punkte(client)["foto"]["uebersprungen"]
+def test_rundgang(client):
+    client.put("/api/einrichtung/rundgang")
+    assert _punkte(client)["rundgang"]["erledigt"]
+
+
+def test_rundgang_faellt_weg_wenn_es_schon_bewerbungen_gibt(client):
+    (db.BEWERBUNGEN / "2026-01-01_x").mkdir(parents=True)
+    (db.BEWERBUNGEN / "2026-01-01_x" / "meta.json").write_text("{}", encoding="utf-8")
+    assert _punkte(client)["rundgang"]["erledigt"]
 
 
 def test_station_zaehlt_erst_mit_fakten(client):
@@ -141,20 +155,22 @@ def test_ohne_einrichtung_keine_bewerbung(client, monkeypatch):
 
 
 def test_eigene_vorlage_mit_festem_kontakt(client):
-    """Wer Kontakt und Foto fest in der Vorlage hat, muss beides nicht noch einmal eintragen."""
+    """Wer den Kontakt fest in der Vorlage hat, muss ihn nicht noch einmal eintragen."""
     from docx import Document
     doc = Document()
     doc.add_paragraph("{{HEADLINE}} mia@example.org")
     doc.save(db.VORLAGE)
     db.PERSON.write_text("name: Mia Beispiel\n", encoding="utf-8")
     p = _punkte(client)
-    assert p["person"]["erledigt"] and p["foto"]["erledigt"]
+    assert p["person"]["erledigt"]
 
 
-def test_fertig_wenn_alles_da_oder_uebersprungen(client):
+def test_fertig_wenn_alles_da_ist(client, monkeypatch):
     client.put("/api/einrichtung/person", json=DATEN)
     _station()
-    for punkt in ("foto", "motivation", "suchprofil"):
-        client.put("/api/einrichtung/ueberspringen", json={"punkt": punkt})
+    client.put("/api/einrichtung/motivation", json={"motivation": [{"text": "Design"}]})
+    client.put("/api/einrichtung/rundgang")
+    assert not client.get("/api/einrichtung").json()["fertig"]
+    monkeypatch.setattr(einrichtung.suchprofil, "profil", lambda: {"hart": {}})
     r = client.get("/api/einrichtung").json()
-    assert r["bereit"] and r["fertig"]
+    assert r["bereit"] and r["fertig"] and r["stationen"] == 1

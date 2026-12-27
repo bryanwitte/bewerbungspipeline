@@ -40,12 +40,12 @@ export function Finden() {
     <Seite titel="Finden">
       <Links />
 
-      <Abschnitt titel="Suchen" className="mt-14" aktionen={<a href="#profil" className="text-sm text-muted-foreground">Suchprofil</a>}>
+      <Abschnitt titel="Suchen" className="mt-14" aktionen={<a href="#daten/suche" className="text-sm text-muted-foreground">Suchprofil</a>}>
         {profil.daten && !kats.length && (
           <div className="rounded-xl bg-muted p-6">
             <p className="font-medium">Noch kein Suchprofil.</p>
             <Button className="mt-3" asChild>
-              <a href="#profil">Profil anlegen</a>
+              <a href="#daten/suche">Profil anlegen</a>
             </Button>
           </div>
         )}

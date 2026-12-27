@@ -1,11 +1,13 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { CircleHelp, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { put } from "@/lib/api"
+import { geaendert } from "@/lib/daten"
 import type { Ablauf } from "@/lib/typen"
 
 type Station = { ziel: string; titel: string; text: string }
 
-export function Rundgang({ fristen }: { fristen: Ablauf["fristen"] }) {
+export function Rundgang({ fristen, sofort = false }: { fristen: Ablauf["fristen"]; sofort?: boolean }) {
   const [tour, setTour] = useState<Station[]>([])
   const [index, setIndex] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -14,7 +16,7 @@ export function Rundgang({ fristen }: { fristen: Ablauf["fristen"] }) {
   const schritt = tour[index]
   const starten = () => {
     const stationen = [
-      { ziel: "navigation", titel: "Deine Arbeitsbereiche", text: "Von links nach rechts findest du Heute, Bewerbungen, Kontakte, Daten, Statistik und Einstellungen. Mit der Lupe oder ⌘K suchst du und startest Aktionen." },
+      { ziel: "navigation", titel: "Deine Arbeitsbereiche", text: "Von links nach rechts findest du Heute, Bewerbungen, Kontakte, Profil und Daten, Statistik und Einstellungen. Mit der Lupe oder ⌘K suchst du und startest Aktionen." },
       { ziel: "modell", titel: "Welche KI arbeitet?", text: "Grün bedeutet aktiv. Wenn Claude sein Limit erreicht, kann Codex übernehmen. Ein Klick zeigt den Verbrauch." },
       { ziel: "zahlen", titel: "Dein Überblick", text: "Links siehst du offene Aufgaben und wartende Links. Rechts stehen die Bewerbungen der letzten sieben Tage und die Antwortquote inklusive Absagen." },
       { ziel: "links", titel: "Neue Stellen hinzufügen", text: "Füge pro Zeile einen Link ein. Erst einreihen, dann abarbeiten. Je Stelle erstellt die App deine Unterlagen und bereitet die Firma gleich mit vor: Kontakte recherchieren und für bis zu zwei Personen eine LinkedIn-Notiz mit maximal 300 Zeichen. Bricht etwas am Limit ab, macht die App später von selbst weiter." },
@@ -27,6 +29,19 @@ export function Rundgang({ fristen }: { fristen: Ablauf["fristen"] }) {
     setTour(stationen.filter((s) => ziel(s)))
     dialog.current?.showModal()
   }
+
+  const beenden = () => {
+    setTour([])
+    // Hakt den Punkt in „Erste Schritte“ ab. Schlägt das fehl, bleibt er einfach offen.
+    put("/api/einrichtung/rundgang").then(geaendert).catch(() => {})
+  }
+  // Aufruf über #heute/rundgang (Erste Schritte). Die Adresse danach zurücksetzen, damit ein zweiter Klick wieder startet.
+  useEffect(() => {
+    if (!sofort || dialog.current?.open) return
+    starten()
+    location.replace("#heute")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sofort])
 
   useLayoutEffect(() => {
     if (!schritt) return
@@ -65,7 +80,7 @@ export function Rundgang({ fristen }: { fristen: Ablauf["fristen"] }) {
       <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label="Rundgang starten" onClick={starten}>
         <CircleHelp className="size-5" />
       </Button>
-      <dialog ref={dialog} aria-labelledby="tour-titel" onClose={() => setTour([])}
+      <dialog ref={dialog} aria-labelledby="tour-titel" onClose={beenden}
         onClick={(e) => { if (e.target === dialog.current) dialog.current.close() }}
         className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent text-foreground backdrop:bg-transparent">
         <div ref={rahmen} className="pointer-events-none absolute rounded-xl ring-2 ring-brand" style={{ boxShadow: "0 0 0 200vmax rgb(8 18 14 / 0.46)" }} />

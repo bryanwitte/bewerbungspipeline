@@ -122,7 +122,6 @@ export function Punkt({ ton, children, className }: { ton: Ton; children?: React
 
 const EINSTELLUNGEN = [
   ["einstellungen", "Allgemein"],
-  ["profil", "Profil"],
   ["verbrauch", "Verbrauch"],
 ] as const
 

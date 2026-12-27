@@ -17,10 +17,9 @@ export type InterviewStand = {
   uebernommen?: boolean
   laeuft?: boolean
 }
-const SCHLUESSEL = "suche"
 
-/** Suchinterview als Chat. Unabgeschickte Antworten werden zwischengespeichert. */
-export function Interview({ iv, neu }: { iv: InterviewStand; neu: () => Promise<void> }) {
+/** Kurzes Interview als Chat (Suchprofil, Motivation). Unabgeschickte Antworten werden unter schluessel zwischengespeichert. */
+export function Interview({ iv, neu, pfad, schluessel }: { iv: InterviewStand; neu: () => Promise<void>; pfad: string; schluessel: string }) {
   const [text, setText] = useState("")
   const [denkt, setDenkt] = useState(false)
   const [schritte, setSchritte] = useState<string[] | null>(null)
@@ -31,15 +30,15 @@ export function Interview({ iv, neu }: { iv: InterviewStand; neu: () => Promise<
 
   useEffect(() => {
     api<Record<string, string>>("/api/interviews/entwuerfe")
-      .then((e) => e[SCHLUESSEL] && setText(e[SCHLUESSEL]))
+      .then((e) => e[schluessel] && setText(e[schluessel]))
       .catch(() => {})
-  }, [])
+  }, [schluessel])
   useEffect(() => { void unten.current?.scrollIntoView({ block: "nearest" }) }, [iv.verlauf.length, denkt])
 
   const entwurf = (t: string, sofort = false) => {
     setText(t)
     window.clearTimeout(timer.current)
-    const speichern = () => put("/api/interviews/entwurf", { key: SCHLUESSEL, text: t }).catch(() => {})
+    const speichern = () => put("/api/interviews/entwurf", { key: schluessel, text: t }).catch(() => {})
     if (sofort) void speichern()
     else timer.current = window.setTimeout(speichern, 700)
   }
@@ -48,7 +47,7 @@ export function Interview({ iv, neu }: { iv: InterviewStand; neu: () => Promise<
     if (!ueberspringen && !text.trim()) return
     setDenkt(true)
     try {
-      await jobStarten("/api/suche/interview/antwort", { antwort: text, ueberspringen })
+      await jobStarten(`${pfad}/antwort`, { antwort: text, ueberspringen })
       entwurf("", true)
     } catch (e) {
       toast.error(fehlertext(e))
@@ -59,7 +58,7 @@ export function Interview({ iv, neu }: { iv: InterviewStand; neu: () => Promise<
   const auswerten = async () => {
     setSchritte([])
     try {
-      await jobStarten("/api/suche/interview/auswerten", {}, setSchritte)
+      await jobStarten(`${pfad}/auswerten`, {}, setSchritte)
       toast.success("Vorschlag fertig")
     } catch (e) {
       toast.error(fehlertext(e))
@@ -74,14 +73,14 @@ export function Interview({ iv, neu }: { iv: InterviewStand; neu: () => Promise<
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
           <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${iv.fertig ? 100 : iv.fortschritt ?? 0}%` }} />
         </div>
-        <span className="text-sm text-muted-foreground tabular-nums">{beantwortet} Antworten</span>
+        <span className="text-sm text-muted-foreground tabular-nums">{beantwortet} {beantwortet === 1 ? "Antwort" : "Antworten"}</span>
         {iv.id && (
           <Button
             size="xs"
             variant="ghost"
             disabled={gesperrt}
             onClick={() =>
-              post("/api/suche/interview/neu")
+              post(`${pfad}/neu`)
                 .then(() => neu())
                 .catch((e) => toast.error(fehlertext(e)))
             }

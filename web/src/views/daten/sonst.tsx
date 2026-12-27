@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Plus } from "lucide-react"
 import { toast } from "sonner"
 import { DiktatFeld } from "@/components/diktat-feld"
@@ -9,30 +9,10 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { fehlertext, jobStarten, put } from "@/lib/api"
 import { diktatBeenden } from "@/lib/diktat"
-import { useStammdaten } from "@/lib/stammdaten"
 import { cn } from "@/lib/utils"
-import { FotoFeld, MotivationFormular, StammdatenFormular } from "../einrichten-formulare"
 import { DatenInterview } from "./interview"
 import { StationKarte } from "./station"
 import { zeitraum, type Gruppe, type Station, type StationObj } from "./typen"
-
-/** Formulare für Kopf, Foto und Motivation. Kenntnisse und Sonderfälle stehen darunter in der Rohdatei. */
-export function Ueberdich() {
-  const { daten: person } = useStammdaten()
-  const [foto, setFoto] = useState<boolean | null>(null)
-  useEffect(() => {
-    fetch("/api/einrichtung/foto").then((r) => setFoto(r.ok)).catch(() => setFoto(false))
-  }, [])
-  if (!person || foto === null) return null
-  return (
-    <div className="mb-10 space-y-10">
-      <StammdatenFormular start={person} />
-      <section><h3 className="mb-3 font-semibold">Bewerbungsfoto</h3><FotoFeld vorhanden={foto} /></section>
-      <section><h3 className="mb-3 font-semibold">Motivation</h3><MotivationFormular start={person.motivation} /></section>
-      <h3 className="font-semibold">Kenntnisse und Rohdatei</h3>
-    </div>
-  )
-}
 
 export function Person({ text, neu }: { text: string; neu: () => void }) {
   const [t, setT] = useState(text)

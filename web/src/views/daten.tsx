@@ -6,13 +6,18 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { api, entfernen, fehlertext, put } from "@/lib/api"
-import { useBeiAenderung } from "@/lib/daten"
+import { useBeiAenderung, useDaten } from "@/lib/daten"
+import type { Einrichtung } from "@/lib/typen"
 import { gehe } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { Dokumente } from "./daten/dokumente"
 import { DatenInterview } from "./daten/interview"
-import { Freitext, Gruppen, NeueStation, Person, Ueberdich } from "./daten/sonst"
+import { Ich } from "./daten/ich"
+import { Motivation } from "./daten/motivation"
+import { Freitext, Gruppen, NeueStation, Person } from "./daten/sonst"
 import { StationKarte } from "./daten/station"
+import { Zeitachse, type Abschnitt } from "./daten/zeitachse"
+import { SuchprofilSeite } from "./profil"
 import { KATEGORIEN, KAT_TEXT, zeitraum, type DatenAntwort, type DokMeta, type Gruppe, type IvKurz, type Sitzung, type Station } from "./daten/typen"
 
 type Alles = { daten: DatenAntwort; ivs: IvKurz[]; entw: Record<string, string>; doks: DokMeta[]; gruppen: Record<string, Gruppe> }
@@ -54,9 +59,15 @@ export function Daten({ auswahl }: { auswahl: string }) {
   const zaehl = (s: string) => st.filter((x) => x.vollstaendigkeit?.stufe === s).length
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl grid-cols-[20rem_minmax(0,1fr)] gap-10 px-8 pt-28 pb-24">
-      <aside className="sticky top-24 -mr-4 max-h-[calc(100vh-7rem)] overflow-y-auto pr-4 [scrollbar-gutter:stable]">
-        <h1 className="mb-5 text-[2.4rem] leading-none font-semibold">Daten</h1>
+    <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 sm:px-8 lg:grid-cols-[20rem_minmax(0,1fr)] pt-28 pb-24">
+      <aside className="max-lg:order-2 lg:sticky lg:top-24 lg:-mr-4 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-4 lg:[scrollbar-gutter:stable]">
+        <h1 className="mb-5 text-[2.4rem] leading-none font-semibold">Profil</h1>
+        <Gruppe titel="Über dich">
+          <Eintrag an={!sel} ziel="">Profil</Eintrag>
+          <Eintrag an={sel === "motivation"} ziel="motivation">Motivation</Eintrag>
+          <Eintrag an={sel === "suche"} ziel="suche">Was du suchst</Eintrag>
+        </Gruppe>
+        <div className="mb-1 px-2 text-xs font-semibold text-muted-foreground uppercase">Stationen</div>
         <div className="mb-3 flex gap-1.5">
           <Button size="sm" className="flex-1" onClick={() => gehe("daten/fehlt")}>
             <Sparkles /> Was fehlt?
@@ -110,7 +121,7 @@ export function Daten({ auswahl }: { auswahl: string }) {
           ))}
         </Gruppe>
         <Gruppe titel="Mehr">
-          <Eintrag an={sel === "person"} ziel="person">Stammdaten und Kenntnisse</Eintrag>
+          <Eintrag an={sel === "person"} ziel="person">Kenntnisse und Rohdatei</Eintrag>
           <Eintrag an={sel === "gruppen"} ziel="gruppen">
             <span className="flex-1">Zusammenfassungen</span>
             <span className="text-xs opacity-50">{Object.keys(a.gruppen).length}</span>
@@ -161,10 +172,12 @@ function Inhalt({ sel, a, neu }: { sel: string; a: Alles; neu: (id?: string) => 
         .catch((e) => toast.error(fehlertext(e)))
   }, [ivId])
 
-  if (!sel) return <Leer aktion={<Button onClick={() => gehe("daten/fehlt")}>Was fehlt noch?</Button>}>Links eine Station wählen.</Leer>
-  if (sel === "fehlt") return <Titel t="Was fehlt noch?"><DatenInterview stationKey="__entdecken" geaendert={() => neu()} /></Titel>
+  if (!sel) return <Ich />
+  if (sel === "motivation") return <Erzaehlen t="Was treibt dich an?" aktiv="motivation"><Motivation /></Erzaehlen>
+  if (sel === "suche") return <Erzaehlen t="Was suchst du?" aktiv="suchprofil"><SuchprofilSeite /></Erzaehlen>
+  if (sel === "fehlt") return <Erzaehlen t={a.daten.stationen.length ? "Was fehlt noch?" : "Dein Weg bis heute"} aktiv="stationen"><DatenInterview stationKey="__entdecken" geaendert={() => neu()} /></Erzaehlen>
   if (sel === "neu") return <Titel t="Neue Station"><NeueStation neu={neu} /></Titel>
-  if (sel === "person") return <Titel t="Stammdaten und Kenntnisse"><Ueberdich /><Person key={a.daten.person} text={a.daten.person} neu={() => neu()} /></Titel>
+  if (sel === "person") return <Titel t="Kenntnisse und Rohdatei"><Person key={a.daten.person} text={a.daten.person} neu={() => neu()} /></Titel>
   if (sel === "gruppen") return <Titel t="Zusammenfassungen"><Gruppen gruppen={a.gruppen} stationen={a.daten.stationen} neu={() => neu()} /></Titel>
   if (sel === "dokumente") return <Titel t="Dokumente"><Dokumente liste={a.doks} stationen={a.daten.stationen} neu={() => neu()} /></Titel>
   if (sel.startsWith("dok:")) return <Dokumente liste={a.doks} stationen={a.daten.stationen} nur={sel.slice(4)} neu={() => neu()} />
@@ -254,6 +267,18 @@ function StationPanel({ x, a, neu, start }: { x: Station; a: Alles; neu: (id?: s
   )
 }
 
+/** Eins der drei Interviews, darüber die Zeitachse, um zwischen ihnen zu wechseln. */
+function Erzaehlen({ t, aktiv, children }: { t: string; aktiv: Abschnitt; children: React.ReactNode }) {
+  const stand = useDaten<Einrichtung>("/api/einrichtung")
+  useBeiAenderung(stand.neu)
+  return (
+    <div>
+      <div className="mb-8 min-h-14">{stand.daten && <Zeitachse stand={stand.daten} aktiv={aktiv} />}</div>
+      <Titel t={t}>{children}</Titel>
+    </div>
+  )
+}
+
 const Titel = ({ t, children }: { t: string; children: React.ReactNode }) => (
   <div>
     <h2 className="mb-5 text-2xl font-semibold">{t}</h2>
@@ -273,7 +298,7 @@ function Gruppe({ titel, children }: { titel: string; children: React.ReactNode 
 function Eintrag({ an, ziel, aus, children }: { an: boolean; ziel: string; aus?: boolean; children: React.ReactNode }) {
   return (
     <a
-      href={`#daten/${encodeURIComponent(ziel)}`}
+      href={ziel ? `#daten/${encodeURIComponent(ziel)}` : "#daten"}
       className={cn("group flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground no-underline", an ? "bg-primary text-primary-foreground" : "hover:bg-muted", aus && !an && "opacity-50")}
     >
       {children}

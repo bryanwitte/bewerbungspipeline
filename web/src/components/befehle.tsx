@@ -29,10 +29,11 @@ export function Befehle({ offen, setOffen, aktionen }: { offen: boolean; setOffe
     { text: "Heute", tun: () => gehe("heute"), kurz: "G H" },
     { text: "Bewerbungen und Warteschlange", tun: () => gehe("liste"), kurz: "G B" },
     { text: "Kontakte", tun: () => gehe("kontakte"), kurz: "G K" },
-    { text: "Daten", tun: () => gehe("daten"), kurz: "G D" },
+    { text: "Profil und Daten", tun: () => gehe("daten"), kurz: "G D" },
     { text: "Statistik", tun: () => gehe("statistik") },
     { text: "Einstellungen", tun: () => gehe("einstellungen") },
-    { text: "Profil und Verfügbarkeit", tun: () => gehe("profil") },
+    { text: "Was du suchst, Verfügbarkeit", tun: () => gehe("daten/suche") },
+    { text: "Motivation", tun: () => gehe("daten/motivation") },
     { text: "Verbrauch", tun: () => gehe("verbrauch") },
   ]
 

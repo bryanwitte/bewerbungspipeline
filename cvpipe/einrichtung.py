@@ -1,7 +1,7 @@
 """Einrichten für neue Nutzer: was noch fehlt, bis der erste gute Lebenslauf entstehen kann.
 
 Der Stand ergibt sich aus den Dateien (person.yaml, foto, Stationen, Suchprofil). Gemerkt wird nur, was jemand
-übersprungen hat (daten/einrichtung.json). Pflicht sind Stammdaten und eine Station, sonst entsteht keine Bewerbung.
+schon gesehen hat (Rundgang, daten/einrichtung.json). Pflicht sind Stammdaten und eine Station, sonst entsteht keine Bewerbung.
 """
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ from . import db, llm, llm_codex, pdf, render, suchprofil
 
 PLATZHALTER = {"name": "Max Mustermann", "email": "max.mustermann@example.com", "telefon": "+49 170 0000000",
                "linkedin": "linkedin.com/in/maxmustermann"}  # standen früher in muster/daten/person.yaml
-UEBERSPRINGBAR = ("pdf", "foto", "motivation", "suchprofil")
 EMAIL = re.compile(r"[^@\s|]+@[^@\s|]+\.[^@\s|]{2,}")
 FOTO_MAX_BYTES = 20 * 1024 * 1024
 FOTO_MIN_KANTE, FOTO_MAX_KANTE = 300, 1600
@@ -79,19 +78,21 @@ def _datei() -> Path:
     return db.DATEN / "einrichtung.json"
 
 
-def _uebersprungen() -> List[str]:
+def _merker() -> Dict[str, Any]:
     try:
-        roh = json.loads(_datei().read_text(encoding="utf-8")).get("uebersprungen", [])
-    except (FileNotFoundError, json.JSONDecodeError, AttributeError):
-        return []
-    return [x for x in roh if x in UEBERSPRINGBAR]
+        roh = json.loads(_datei().read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+    return roh if isinstance(roh, dict) else {}
 
 
-def ueberspringen(punkt: str, an: bool) -> None:
-    if punkt not in UEBERSPRINGBAR:
-        raise ValueError("Dieser Schritt lässt sich nicht überspringen.")
-    rest = [x for x in _uebersprungen() if x != punkt]
-    _datei().write_text(json.dumps({"uebersprungen": rest + [punkt] if an else rest}), encoding="utf-8")
+def rundgang_gemacht() -> None:
+    _datei().write_text(json.dumps({**_merker(), "rundgang": True}), encoding="utf-8")
+
+
+def _rundgang() -> bool:
+    """Wer schon Bewerbungen hat, kennt die App und braucht den Rundgang nicht mehr auf der Liste."""
+    return bool(_merker().get("rundgang")) or any(db.BEWERBUNGEN.glob("2*/meta.json"))
 
 
 @lru_cache(maxsize=4)
@@ -109,8 +110,10 @@ def _eigene_vorlage() -> bool:
 
 
 def _wert(p: Dict[str, Any], feld: str) -> str:
+    """Die Platzhalter gelten nur zusammen als leer. Wer wirklich Max Mustermann heißt, darf das eintragen."""
+    muster = all(str(p.get(f) or "").strip() == PLATZHALTER[f] for f in ("name", "email"))
     v = str(p.get(feld) or "").strip()
-    return "" if v == PLATZHALTER.get(feld) else v
+    return "" if muster and v == PLATZHALTER.get(feld) else v
 
 
 def foto_pfad() -> Path:
@@ -196,17 +199,17 @@ def _ki() -> bool:
 
 
 def stand() -> Dict[str, Any]:
-    p, eigen = db.person(), _eigene_vorlage()
-    stationen = sum(1 for s in db.stationen(nur_aktiv=True).values() if s["fakten"])
-    erledigt = {"ki": _ki(), "pdf": bool(pdf.motor()),
-                "person": bool(_wert(p, "name")) and (eigen or bool(_wert(p, "email"))),
-                "foto": eigen or foto_pfad().is_file(), "stationen": stationen > 0,
-                "motivation": any(m["text"] for m in motivation()), "suchprofil": _suchprofil_da()}
-    weg = _uebersprungen()
-    punkte = [{"id": k, "erledigt": v, "uebersprungen": not v and k in weg, "pflicht": k in ("person", "stationen")}
-              for k, v in erledigt.items()]
-    return {"punkte": punkte, "bereit": erledigt["person"] and erledigt["stationen"], "stationen": stationen,
-            "fertig": all(x["erledigt"] or x["uebersprungen"] for x in punkte), "pdf": pdf.motor()}
+    p = db.person()
+    stationen = [db.vollstaendigkeit(s)["stufe"] for s in db.stationen(nur_aktiv=True).values() if s["fakten"]]
+    motor = pdf.motor()
+    erledigt = {"ki": _ki(), **({} if motor else {"pdf": False}),
+                "person": bool(_wert(p, "name")) and (_eigene_vorlage() or bool(_wert(p, "email"))),
+                "stationen": bool(stationen), "motivation": any(m["text"] for m in motivation()),
+                "suchprofil": _suchprofil_da(), "rundgang": _rundgang()}
+    return {"punkte": [{"id": k, "erledigt": v} for k, v in erledigt.items()],
+            "bereit": erledigt["person"] and erledigt["stationen"], "fertig": all(erledigt.values()),
+            "stationen": len(stationen), "stationen_gut": stationen.count("gut"), "motive": len(motivation()),
+            "foto": foto_pfad().is_file()}
 
 
 def _suchprofil_da() -> bool:
@@ -218,10 +221,9 @@ def _suchprofil_da() -> bool:
 
 def fehlt() -> Optional[str]:
     """Was vor der ersten Bewerbung fehlt, als Satz für die Oberfläche. None, wenn alles da ist."""
-    offen = {x["id"] for x in stand()["punkte"] if x["pflicht"] and not x["erledigt"]}
+    offen = {x["id"] for x in stand()["punkte"] if not x["erledigt"]}
     namen = [n for k, n in (("person", "deine Stammdaten"), ("stationen", "mindestens eine Station")) if k in offen]
-    return f"Für die erste Bewerbung brauchst du noch {' und '.join(namen)}. Beides findest du unter „Einrichten“." if len(namen) > 1 else \
-        f"Für die erste Bewerbung brauchst du noch {namen[0]}, siehe „Einrichten“." if namen else None
+    return f"Für die erste Bewerbung brauchst du noch {' und '.join(namen)}. Das geht unter „Profil und Daten“." if namen else None
 
 
 def bereit() -> None:

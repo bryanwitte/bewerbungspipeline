@@ -9,8 +9,8 @@ import { geaendert } from "@/lib/daten"
 import type { KiStatus } from "@/lib/typen"
 import { gehe, scrollWiederherstellen, useRoute } from "@/lib/router"
 import { Bewerbungen } from "@/views/bewerbungen"
-import { Einrichten } from "@/views/einrichten"
-import { Start } from "@/views/start"
+import { Checkliste } from "@/components/checkliste"
+import { Heute } from "@/views/heute"
 
 // Nach einem neuen Build gibt es die alten Teildateien nicht mehr. Ein offener alter Tab lädt dann einmal neu statt weiß zu bleiben.
 const NEU_GELADEN = "cvpipe:neu-geladen"
@@ -28,7 +28,6 @@ window.setTimeout(() => sessionStorage.removeItem(NEU_GELADEN), 10_000)
 // Selten gebrauchte Ansichten laden erst beim Öffnen
 const Bewerbung = lazy(() => nachladen(() => import("@/views/bewerbung")).then((m) => ({ default: m.Bewerbung })))
 const Kontakte = lazy(() => nachladen(() => import("@/views/kontakte")).then((m) => ({ default: m.Kontakte })))
-const Profil = lazy(() => nachladen(() => import("@/views/profil")).then((m) => ({ default: m.Profil })))
 const Daten = lazy(() => nachladen(() => import("@/views/daten")).then((m) => ({ default: m.Daten })))
 const Statistik = lazy(() => nachladen(() => import("@/views/statistik")).then((m) => ({ default: m.Statistik })))
 const Einstellungen = lazy(() => nachladen(() => import("@/views/einstellungen")).then((m) => ({ default: m.Einstellungen })))
@@ -36,19 +35,17 @@ const Verbrauch = lazy(() => nachladen(() => import("@/views/verbrauch")).then((
 
 
 const ANSICHTEN: Record<string, (arg: string, ki: KiStatus | null) => React.ReactNode> = {
-  heute: (_, ki) => <Start ki={ki} />,
-  einrichten: () => <Einrichten />,
+  heute: (arg, ki) => <Heute ki={ki} rundgang={arg === "rundgang"} />,
   liste: (arg) => <Bewerbungen neu={arg === "neu"} />,
   b: (arg) => <Bewerbung id={arg} />,
   kontakte: (arg) => <Kontakte firma={arg} />,
-  profil: () => <Profil />,
   daten: (arg) => <Daten auswahl={arg} />,
   statistik: () => <Statistik />,
   einstellungen: () => <Einstellungen />,
   verbrauch: () => <Verbrauch />,
 }
 // Alte Adressen. Stellensuche und Sichten sind vorerst aus, die Warteschlange liegt bei den Bewerbungen.
-const UMLEITUNG: Record<string, string> = { warteschlange: "liste", finden: "liste", sichten: "liste", suche: "liste", interview: "profil" }
+const UMLEITUNG: Record<string, string> = { warteschlange: "liste", finden: "liste", sichten: "liste", suche: "liste", interview: "daten/suche", profil: "daten/suche", einrichten: "daten" }
 
 export default function App() {
   const route = useRoute()
@@ -60,7 +57,7 @@ export default function App() {
   useEffect(() => {
     if (UMLEITUNG[route.ansicht]) {
       const unter = route.arg.split("/")[0]
-      const ziel = route.ansicht === "suche" ? ({ kontakte: "kontakte", profil: "profil" }[unter] ?? "liste") : UMLEITUNG[route.ansicht]
+      const ziel = route.ansicht === "suche" ? ({ kontakte: "kontakte", profil: "daten/suche" }[unter] ?? "liste") : UMLEITUNG[route.ansicht]
       location.replace(`#${ziel}`)
     } else if (!ANSICHTEN[route.ansicht]) location.replace("#heute")
     scrollWiederherstellen()
@@ -81,6 +78,7 @@ export default function App() {
         <Suspense fallback={null}>{(ANSICHTEN[route.ansicht] ?? ANSICHTEN.heute)(route.arg, ki)}</Suspense>
       </main>
       <Befehle offen={befehleOffen} setOffen={setBefehleOffen} aktionen={aktionen} />
+      <Checkliste ansicht={route.ansicht} />
       <Toaster position="bottom-center" visibleToasts={4} />
     </TooltipProvider>
   )

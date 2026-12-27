@@ -24,7 +24,7 @@ type Kennzahlen = {
 }
 
 /** Startseite: alles, was heute von Hand zu tun ist, dazu die wichtigsten Zahlen und was gerade läuft. */
-export function Heute({ ki }: { ki: KiStatus | null }) {
+export function Heute({ ki, rundgang = false }: { ki: KiStatus | null; rundgang?: boolean }) {
   const ablauf = useDaten<Ablauf>("/api/ablauf")
   const kontakte = useDaten<{ firmen: KontakteFirma[] }>("/api/suche/kontakte")
   const ws = useDaten<Warteschlange>("/api/warteschlange")
@@ -74,7 +74,7 @@ export function Heute({ ki }: { ki: KiStatus | null }) {
       unter={new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
       aktionen={
         <div data-tour="start" className="flex items-center gap-2">
-          <Rundgang fristen={d.fristen} />
+          <Rundgang fristen={d.fristen} sofort={rundgang} />
         </div>
       }
     >

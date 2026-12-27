@@ -174,11 +174,13 @@ export function slug(text: string): string {
   )
 }
 
-/** Einrichten für neue Nutzer (/api/einrichtung). bereit: Bewerbungen sind möglich, fertig: nichts mehr offen. */
+/** Erste Schritte (/api/einrichtung). bereit: Bewerbungen sind möglich, fertig: nichts mehr offen. pdf nur, wenn Word fehlt. */
 export type Einrichtung = {
-  punkte: { id: "ki" | "pdf" | "person" | "foto" | "stationen" | "motivation" | "suchprofil"; erledigt: boolean; uebersprungen: boolean; pflicht: boolean }[]
+  punkte: { id: "ki" | "pdf" | "person" | "stationen" | "motivation" | "suchprofil" | "rundgang"; erledigt: boolean }[]
   bereit: boolean
   fertig: boolean
   stationen: number
-  pdf: string | null
+  stationen_gut: number
+  motive: number
+  foto: boolean
 }

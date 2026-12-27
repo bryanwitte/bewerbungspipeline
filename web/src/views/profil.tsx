@@ -1,10 +1,10 @@
 import { useState } from "react"
 import { toast } from "sonner"
-import { EinstellungsReiter, Fehler, Seite } from "@/components/seite"
+import { Fehler } from "@/components/seite"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { fehlertext, post, put } from "@/lib/api"
-import { useBeiAenderung, useDaten } from "@/lib/daten"
+import { geaendert, useBeiAenderung, useDaten } from "@/lib/daten"
 import { ART_TEXT } from "@/lib/typen"
 import { cn } from "@/lib/utils"
 import { Interview, type InterviewStand } from "./profil-interview"
@@ -29,7 +29,7 @@ const monat = (s?: string) => {
 }
 
 /** Suchprofil: was gesucht wird. Entsteht im Interview, lässt sich als YAML direkt ändern. */
-export function Profil() {
+export function SuchprofilSeite() {
   const p = useDaten<ProfilAntwort>("/api/suche/profil")
   const iv = useDaten<InterviewStand>("/api/suche/interview")
   useBeiAenderung(iv.neu)
@@ -46,6 +46,7 @@ export function Profil() {
       setYaml(null)
       void p.neu()
       void iv.neu()
+      geaendert()
     } catch (e) {
       toast.error(fehlertext(e))
     }
@@ -53,32 +54,26 @@ export function Profil() {
 
   if (p.daten && !profil && !vorschlag)
     return (
-      <Seite titel="Einstellungen">
-        <EinstellungsReiter aktiv="profil" />
-        {iv.daten && <Interview iv={iv.daten} neu={iv.neu} />}
-      </Seite>
+      <>
+        {iv.daten && <Interview iv={iv.daten} neu={iv.neu} pfad="/api/suche/interview" schluessel="suche" />}
+      </>
     )
 
   return (
-    <Seite
-      titel="Einstellungen"
-      aktionen={
-        <>
+    <div>
+      <div className="mb-6 flex gap-2">
           <Button variant="secondary" onClick={() => setGespraech(!gespraech)}>
             Im Gespräch anpassen
           </Button>
           <Button variant="secondary" onClick={() => setYaml(yaml === null ? p.daten?.yaml ?? "" : null)}>
             {yaml === null ? "YAML" : "Ansicht"}
           </Button>
-        </>
-      }
-    >
-      <EinstellungsReiter aktiv="profil" />
+      </div>
       {p.fehler && <Fehler>{p.fehler}</Fehler>}
       {p.daten?.fehler && <Fehler>{p.daten.fehler}</Fehler>}
       {gespraech && iv.daten && (
         <div className="mb-10">
-          <Interview iv={iv.daten} neu={iv.neu} />
+          <Interview iv={iv.daten} neu={iv.neu} pfad="/api/suche/interview" schluessel="suche" />
         </div>
       )}
       {vorschlag && (
@@ -100,7 +95,7 @@ export function Profil() {
       ) : (
         profil && <Ansicht p={profil} />
       )}
-    </Seite>
+    </div>
   )
 }
 

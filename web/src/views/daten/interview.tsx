@@ -98,7 +98,7 @@ export function DatenInterview({ stationKey, start, geaendert }: { stationKey: s
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
             <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${s.fertig ? 100 : s.fortschritt ?? 0}%` }} />
           </div>
-          <span className="text-sm text-muted-foreground tabular-nums">{beantwortet} Antworten</span>
+          <span className="text-sm text-muted-foreground tabular-nums">{beantwortet} {beantwortet === 1 ? "Antwort" : "Antworten"}</span>
           {s.id && s.modus !== "neu" && (
             <Button size="xs" variant="ghost" disabled={gesperrt} onClick={() => laden(true)}>
               Neue Befragung
