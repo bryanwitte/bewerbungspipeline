@@ -46,13 +46,16 @@ export function Heute({ ki, rundgang = false }: { ki: KiStatus | null; rundgang?
   const d = ablauf.daten
 
   const aktion: Aktion = async (text, fn) => {
+    let ok = true
     try {
       await fn()
       toast.success(text)
     } catch (e) {
+      ok = false
       toast.error(fehlertext(e))
     }
     geaendert()
+    return ok
   }
   const aufgaben = g.hand.flatMap((f) => f.schritte.filter((s) => !s.auto).map((s, i) => ({ f, s, key: `${f.id}-${s.art}-${s.kontakt ?? i}` })))
   const gezeigt = auswaehlen(aufgaben, wahl)

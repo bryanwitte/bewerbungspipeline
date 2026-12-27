@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 
-export function BeendenDialog({ offen, setOffen, name, beenden }: { offen: boolean; setOffen: (o: boolean) => void; name: string; beenden: (grund: string) => Promise<void> }) {
+export function BeendenDialog({ offen, setOffen, name, beenden }: { offen: boolean; setOffen: (o: boolean) => void; name: string; beenden: (grund: string) => Promise<unknown> }) {
   const [grund, setGrund] = useState("")
   return (
     <AlertDialog open={offen} onOpenChange={setOffen}>

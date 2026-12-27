@@ -12,7 +12,7 @@ export function MailEntwurf({ offen, zu, an, entwurf, oeffnen, erledigt }: {
   an: Kontakt
   entwurf: { betreff: string; text: string; woerter?: number }
   oeffnen: () => Promise<unknown>
-  erledigt: () => Promise<void>
+  erledigt: () => Promise<unknown>
 }) {
   const [geoeffnet, setGeoeffnet] = useState(false)
   const inMail = async () => {

@@ -28,7 +28,8 @@ import { BeendenDialog } from "./heute-beenden"
 import { MailEntwurf } from "./heute-mail"
 
 export const WEG_KURZ: Record<string, string> = { parallel: "Parallel", kontakt_zuerst: "Kontakt zuerst", initiativ: "Initiativ" }
-export type Aktion = (text: string, fn: () => Promise<unknown>) => Promise<void>
+/** Führt fn aus, meldet das Ergebnis und lädt neu. true, wenn es geklappt hat. */
+export type Aktion = (text: string, fn: () => Promise<unknown>) => Promise<boolean>
 
 /** Ein Schritt, den du selbst machen musst: eine Karte, ein Hauptknopf. */
 export function Aufgabe({ f, s, wege, kontakte, aktion }: { f: AblaufFirma; s: AblaufSchritt; wege: Record<string, string>; kontakte?: KontakteFirma; aktion: Aktion }) {
@@ -188,7 +189,7 @@ function Knoepfe({ f, s, k, aktion }: { f: AblaufFirma; s: AblaufSchritt; k?: Ko
               </SheetFooter>
             </>
           ) : (
-            k && <Vernetzung key={k.nachrichten?.notiz} fid={f.id} kontakt={k} einladen={einladen} firma={f.name} aufgabe={aufgabe}
+            k && <Vernetzung key={k.nachrichten?.notiz} fid={f.id} kontakt={k} einladen={einladen} firma={f.name} aufgabe={aufgabe} schliessen={() => zeigen(false)}
               erledigt={status(einladen ? "angefragt" : "geschrieben", einladen ? "Anfrage als gesendet markiert" : "Nachgefasst")} />
           )}
         </SheetContent>
@@ -207,8 +208,21 @@ function Knoepfe({ f, s, k, aktion }: { f: AblaufFirma; s: AblaufSchritt; k?: Ko
   )
 }
 
-/** Nach dem Abhaken gleich die nächste Einladung öffnen: wartet, bis die Liste neu geladen ist, und klickt den
- *  ersten „Notiz prüfen“-Knopf einer anderen Aufgabe. */
+/** Abgehakt, aber noch in der Liste, weil im Hintergrund gespeichert und neu geladen wird. */
+const abgehakt = new Set<string>()
+
+/** Öffnet die nächste Einladung, die schon auf der Seite steht. false, wenn dort keine andere mehr ist. */
+function naechsteSofort(aufgabe: string, art: string): boolean {
+  const knoepfe = [...document.querySelectorAll<HTMLButtonElement>(`button[data-art="${art}"]`)]
+  const sichtbar = new Set(knoepfe.map((b) => b.dataset.aufgabe))
+  for (const alt of abgehakt) if (!sichtbar.has(alt)) abgehakt.delete(alt)
+  abgehakt.add(aufgabe)
+  const naechster = knoepfe.find((b) => !b.disabled && !abgehakt.has(b.dataset.aufgabe ?? ""))
+  naechster?.click()
+  return !!naechster
+}
+
+/** Steht keine andere Einladung bereit, bringt vielleicht das Neuladen eine: darauf warten und sie öffnen. */
 async function naechsteOeffnen(aufgabe: string, art: string) {
   for (let i = 0; i < 40; i++) {
     await new Promise((r) => setTimeout(r, 150))
@@ -221,8 +235,8 @@ async function naechsteOeffnen(aufgabe: string, art: string) {
   }
 }
 
-function Vernetzung({ fid, kontakt, einladen, firma, aufgabe, erledigt }: {
-  fid: string; kontakt: Kontakt; einladen: boolean; firma: string; aufgabe: string; erledigt: () => Promise<void>
+function Vernetzung({ fid, kontakt, einladen, firma, aufgabe, erledigt, schliessen }: {
+  fid: string; kontakt: Kontakt; einladen: boolean; firma: string; aufgabe: string; erledigt: () => Promise<boolean>; schliessen: () => void
 }) {
   const [schreibt, setSchreibt] = useState(false)
   const neuSchreiben = async () => {
@@ -261,9 +275,13 @@ function Vernetzung({ fid, kontakt, einladen, firma, aufgabe, erledigt }: {
     }
   }, [unterwegs])
   const fertigUndWeiter = async () => {
+    const art = einladen ? "linkedin_vernetzen" : "linkedin_nachfassen"
     setZurueck(false)
-    await erledigt()
-    void naechsteOeffnen(aufgabe, einladen ? "linkedin_vernetzen" : "linkedin_nachfassen")
+    schliessen()
+    const offen = naechsteSofort(aufgabe, art)
+    const gespeichert = await erledigt()
+    if (!gespeichert) abgehakt.delete(aufgabe) // bleibt in der Liste und kommt wieder dran
+    else if (!offen) void naechsteOeffnen(aufgabe, art)
   }
   const ungueltig = !text.trim() || text.length > 300
 

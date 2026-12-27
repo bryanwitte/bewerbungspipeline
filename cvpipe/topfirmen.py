@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import re
 import threading
+from functools import lru_cache
 from typing import FrozenSet, List
 
 from . import firmenprofile, suchprofil
@@ -20,6 +21,7 @@ def _pfad():
     return suchprofil.SUCHE / "topfirmen.json"
 
 
+@lru_cache(maxsize=4096)  # die Übersicht vergleicht jede Firma mit jeder Topfirma
 def schluessel(name: str) -> str:
     return firmenprofile.schluessel(KLAMMER.sub("", name or "") or name or "")
 

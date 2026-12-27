@@ -38,13 +38,16 @@ export function Bewerbungen({ neu }: { neu: boolean }) {
   }, [liste, ablauf])
   useBeiAenderung(neuLaden)
   const aktion: Aktion = async (text, fn) => {
+    let ok = true
     try {
       await fn()
       toast.success(text)
     } catch (e) {
+      ok = false
       toast.error(fehlertext(e))
     }
     geaendert()
+    return ok
   }
   const fertig = (ablauf.daten?.firmen ?? []).filter((f) => f.zustand === "fertig" || f.zustand === "gesperrt")
 
